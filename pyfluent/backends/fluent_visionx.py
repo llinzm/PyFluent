@@ -3038,10 +3038,10 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
         try:
             # Import command class from VisionX API
             from Tecan.VisionX.API.V2.Commands import AddLabware as AddLabwareCmd
-            from Tecan.VisionX.API.V2.Implementation.Commands import AddLabware as AddLabwareImpl
+            #from Tecan.VisionX.API.V2.Implementation.Commands import AddLabware as AddLabwareImpl
             
             # Create command (like C#: ICommand addLabware = new AddLabware(...))
-            command = AddLabwareImpl(labware_name, labware_type, target_location, rotation, position, barcode, has_lid)
+            command = AddLabwareCmd(labware_name, labware_type, target_location, rotation, position, barcode, has_lid)
             self._execute_command(command)
             self.logger.info(f"Added labware {labware_name} to {target_location}")
             
@@ -3088,8 +3088,8 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             only_use_selected_site: Only use selected site (default: True)
         """
         try:
-            from Tecan.VisionX.API.V2.Implementation.Commands import TransferLabware as TransferLabwareImpl
-            
+            from Tecan.VisionX.API.V2.Commands import TransferLabware as TransferLabwareImpl
+
             command = TransferLabwareImpl(labware_name, target_location, target_position, only_use_selected_site)
             self._execute_command(command)
             self.logger.info(f"Transferred labware {labware_name} to {target_location}")
@@ -3107,7 +3107,7 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             labware_name: Name of the labware to transfer back
         """
         try:
-            from Tecan.VisionX.API.V2.Implementation.Commands import TransferLabware as TransferLabwareImpl
+            from Tecan.VisionX.API.V2.Commands import TransferLabware as TransferLabwareImpl
             
             command = TransferLabwareImpl(labware_name)
             self._execute_command(command)
