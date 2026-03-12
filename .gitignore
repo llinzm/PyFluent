@@ -65,3 +65,8 @@ Tecan/
 # Build artifacts
 *.whl
 *.tar.gz
+
+
+# Local environment files
+pyproject.toml
+uv.lock
