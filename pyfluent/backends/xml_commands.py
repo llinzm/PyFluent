@@ -36,58 +36,22 @@ def make_get_tips_xml(
         for i in tip_indices
     ])
     
-    return f'''<ScriptGroup>
-    <Objects>
-        <Object Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaGetTipsScriptCommandDataV3">
-            <LihaGetTipsScriptCommandDataV3>
-                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LiHaScriptCommandUsingTipSelectionBaseDataV1">
-                    <LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                        <SerializedTipsIndexes></SerializedTipsIndexes>
-                        <SelectedTipsIndexes>
-{tips_xml}
-                        </SelectedTipsIndexes>
-                        <TipMask></TipMask>
-                        <TipOffset>0</TipOffset>
-                        <TipSpacing>9</TipSpacing>
-                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandDataV1">
-                            <LihaScriptCommandDataV1>
-                                <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV1">
-                                    <ScriptCommandCommonDataV1>
-                                        <LabwareName></LabwareName>
-                                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
-                                            <DeviceAliasStatementBaseDataV1>
-                                                <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
-                                                    <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
-                                                </Alias>
-                                                <ID><AvailableID></AvailableID></ID>
-                                                <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
-                                                    <ScriptStatementBaseDataV1>
-                                                        <IsBreakpoint>False</IsBreakpoint>
-                                                        <IsDisabledForExecution>False</IsDisabledForExecution>
-                                                        <GroupLineNumber>0</GroupLineNumber>
-                                                        <LineNumber>1</LineNumber>
-                                                    </ScriptStatementBaseDataV1>
-                                                </Data>
-                                            </DeviceAliasStatementBaseDataV1>
-                                        </Data>
-                                    </ScriptCommandCommonDataV1>
-                                </Data>
-                            </LihaScriptCommandDataV1>
-                        </Data>
-                    </LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                </Data>
-                <AirgapVolume>{airgap_volume}</AirgapVolume>
-                <AirgapSpeed>{airgap_speed}</AirgapSpeed>
-                <DitiType><AvailableID>{diti_type}</AvailableID></DitiType>
-                <UseNextPosition>True</UseNextPosition>
-            </LihaGetTipsScriptCommandDataV3>
-        </Object>
-    </Objects>
-    <Name></Name>
-    <IsBreakpoint>False</IsBreakpoint>
-    <IsDisabledForExecution>False</IsDisabledForExecution>
-    <LineNumber>0</LineNumber>
-</ScriptGroup>'''
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "get_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        tips_xml = tips_xml,
+        airgap_volume = airgap_volume,
+        airgap_speed = airgap_speed,
+        diti_type = diti_type
+        )
+
+    return xml_filled
 
 
 def make_aspirate_xml(
