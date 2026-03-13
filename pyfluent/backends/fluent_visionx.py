@@ -3292,6 +3292,75 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             raise TecanError(f"Failed to dispense: {str(e)}", "VisionX", 1)
 
     # ========================================================================
+    # LIQUID HANDLING (further commands)
+    # ========================================================================
+
+    def mix_volume(
+        self,
+        volumes: Union[int, List[int]],
+        labware: str,
+        liquid_class: str = DEFAULT_LIQUID_CLASS,
+        well_offsets: Optional[Union[int, List[int]]] = None,
+        tip_indices: Optional[List[int]] = None,
+        cycles: int = 1
+    ):
+        """Mix liquid (adapted from xml output from scripts).
+        
+        Args:
+            volumes: Volume(s) to mix in µL. Can be single int or list for multi-channel.
+            labware: Name of the labware to mix in
+            liquid_class: Liquid class to use (default from constants)
+            well_offsets: Well offset(s). Can be single int or list. If None, all from well 0.
+            tip_indices: List of tip indices to use. If None, uses all 8 tips.
+            cycles: Number of mix cycles (default 1)
+        """
+        try:
+            from .xml_commands import make_mix_xml
+
+            # Convert single values to lists
+            if tip_indices is None:
+                tip_indices = list(range(8))
+            if isinstance(volumes, int):
+                volumes = [volumes]* len(tip_indices)
+            if isinstance(well_offsets, int):
+                well_offsets = [well_offsets]*len(tip_indices)
+            if well_offsets is None:
+                well_offsets = [0] * len(tip_indices)
+
+
+            self.logger.info(
+                f"Mixing {volumes}µL in {labware} (wells: {well_offsets}, cycles={cycles})"
+            )
+
+            xml = make_mix_xml(
+                labware,
+                volumes,
+                liquid_class,
+                cycles,
+                well_offsets,
+                tip_indices
+            )
+
+            self.logger.debug(f"Mix XML: {xml[:200]}...")
+
+            # Pass XML string directly
+            self._execute_command(xml)
+
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            self.logger.info(f"✓ Mixed {volumes}µL in {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to mix: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to mix: {str(e)}", "VisionX", 1)
+
+
+    # ========================================================================
     # FCA (LiHa) MOVEMENT OPERATIONS
     # ========================================================================
 
