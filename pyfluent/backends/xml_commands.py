@@ -4,6 +4,7 @@ These generate the exact XML structures that work with the Tecan VisionX API.
 """
 
 from typing import List, Optional, Union
+from pathlib import Path
 
 # Device aliases
 FCA_DEVICE_ALIAS = "Instrument=1/Device=LIHA:1"
@@ -112,84 +113,24 @@ def make_aspirate_xml(
         for i in tip_indices
     ])
     
-    return f'''<ScriptGroup>
-    <Objects>
-        <Object Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaAspirateScriptCommandDataV5">
-            <LihaAspirateScriptCommandDataV5>
-                <IsSwitchContainerSourceEnabled>False</IsSwitchContainerSourceEnabled>
-                <OffsetX>0</OffsetX>
-                <OffsetY>0</OffsetY>
-                <Data Type="Tecan.Core.Instrument.Devices.Scripting.Data.LihaPipettingWithVolumesScriptCommandDataV7">
-                    <LihaPipettingWithVolumesScriptCommandDataV7>
-                        <Volumes>
-{volumes_xml}
-                        </Volumes>
-                        <FlowRates />
-                        <IsLiquidClassNameByExpressionEnabled>False</IsLiquidClassNameByExpressionEnabled>
-                        <LiquidClassSelectionMode>
-                            <LiquidClassSelectionMode>SingleByName</LiquidClassSelectionMode>
-                        </LiquidClassSelectionMode>
-                        <LiquidClassNameBySelection>{liquid_class}</LiquidClassNameBySelection>
-                        <LiquidClassNameByExpression></LiquidClassNameByExpression>
-                        <LiquidClassNames />
-                        <Compartment>1</Compartment>
-                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandUsingWellSelectionBaseDataV1">
-                            <LihaScriptCommandUsingWellSelectionBaseDataV1>
-                                <SerializedWellIndexes>{serialized_wells}</SerializedWellIndexes>
-                                <SelectedWellsString>{selected_wells}</SelectedWellsString>
-                                <WellOffset>{well_offsets[0]}</WellOffset>
-                                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LiHaScriptCommandUsingTipSelectionBaseDataV1">
-                                    <LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                                        <SerializedTipsIndexes></SerializedTipsIndexes>
-                                        <SelectedTipsIndexes>
-{tips_xml}
-                                        </SelectedTipsIndexes>
-                                        <TipMask></TipMask>
-                                        <TipOffset>0</TipOffset>
-                                        <TipSpacing>0</TipSpacing>
-                                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandDataV1">
-                                            <LihaScriptCommandDataV1>
-                                                <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV2">
-                                                    <ScriptCommandCommonDataV2>
-                                                        <LabwareName>{labware}</LabwareName>
-                                                        <LiquidClassVariablesNames />
-                                                        <LiquidClassVariablesValues />
-                                                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
-                                                            <DeviceAliasStatementBaseDataV1>
-                                                                <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
-                                                                    <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
-                                                                </Alias>
-                                                                <ID>
-                                                                    <AvailableID></AvailableID>
-                                                                </ID>
-                                                                <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
-                                                                    <ScriptStatementBaseDataV1>
-                                                                        <IsBreakpoint>False</IsBreakpoint>
-                                                                        <IsDisabledForExecution>False</IsDisabledForExecution>
-                                                                        <GroupLineNumber>0</GroupLineNumber>
-                                                                        <LineNumber>2</LineNumber>
-                                                                    </ScriptStatementBaseDataV1>
-                                                                </Data>
-                                                            </DeviceAliasStatementBaseDataV1>
-                                                        </Data>
-                                                    </ScriptCommandCommonDataV2>
-                                                </Data>
-                                            </LihaScriptCommandDataV1>
-                                        </Data>
-                                    </LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                                </Data>
-                            </LihaScriptCommandUsingWellSelectionBaseDataV1>
-                        </Data>
-                    </LihaPipettingWithVolumesScriptCommandDataV7>
-                </Data>
-            </LihaAspirateScriptCommandDataV5>
-        </Object>
-    </Objects>
-    <Name></Name>
-    <IsBreakpoint>False</IsBreakpoint>
-    <IsDisabledForExecution>False</IsDisabledForExecution>
-    <LineNumber>0</LineNumber>
-</ScriptGroup>'''
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "aspirate.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        volumes_xml = volumes_xml,
+        liquid_class = liquid_class,
+        serialized_wells = serialized_wells,
+        selected_wells = selected_wells,
+        tips_xml = tips_xml,
+        labware = labware
+        )
+
+    return xml_filled
 
 
 def make_dispense_xml(
