@@ -325,6 +325,74 @@ def make_mix_xml(
 
     return xml_filled
 
+def make_empty_tips_xml(
+    labware: str,
+    liquid_class: str = "Empty Tip",
+    well_offsets: Optional[List[int]] = None,
+    tip_indices: Optional[List[int]] = None,
+) -> str:
+    """Generate Empty Tip XML command (V4 format).
+    
+    Args:
+    labware: Labware name
+    liquid_class: Liquid class name - default "Empty Tip"
+    well_offsets: List of well offset for each tip. If None, all into well 0
+    tip_indices: List of tip indices to use. If None, uses 8 tips
+
+    
+    """
+    # Define default values for tip_indices and well_offsets
+    if tip_indices is None:
+        tip_indices = list(range(8))
+    if well_offsets is None:
+        well_offsets = [0] * len(tip_indices)
+
+    # define string with wells
+    serialized_wells = ";".join(str(wo) for wo in well_offsets) + ";"
+
+    # Selected wells string
+    if len(set(well_offsets)) == 1:
+        # All same well - calculate proper well name
+        offset = well_offsets[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        well_name = f"{row_letter}{col+1}"
+        selected_wells = f"{len(tip_indices)} * {well_name}"
+    else:
+        # Multiple different wells - Tecan uses column-major ordering
+        well_names = []
+        for offset in well_offsets:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells = ";".join(well_names)
+
+    # Tip indices XML
+    tips_xml = "\n".join(
+        f'                                            <Object Type="System.Int32"><int>{i}</int></Object>'
+        for i in tip_indices
+    )
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "empty_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        serialized_wells = serialized_wells, 
+        selected_wells_string = selected_wells, 
+        tips_xml = tips_xml,
+        labware = labware,
+        liquid_class = liquid_class,
+        )
+
+    return xml_filled
+
 # ============================================================================
 # FCA (LiHa) MOVEMENT COMMANDS
 # ============================================================================

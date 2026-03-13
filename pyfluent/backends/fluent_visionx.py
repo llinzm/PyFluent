@@ -3359,6 +3359,64 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             traceback.print_exc()
             raise TecanError(f"Failed to mix: {str(e)}", "VisionX", 1)
 
+    def empty_tips(
+            self,
+            labware: str,
+            liquid_class: str = "Empty Tip",
+            tip_indices: Optional[List[int]] = None,
+            well_offsets: Union[int, List[int]] = None,
+    ):
+        """Empty tips into a labware (adapted from xml output from scripts).
+
+        Args:
+            labware: Labware name
+            liquid_class: Liquid class name - default "Empty Tip"
+            well_offsets: List of well offset for each tip. If None, all into well 0
+            tip_indices: List of tip indices to use. If None, uses 8 tips
+        """
+
+        try:
+            from .xml_commands import make_empty_tips_xml
+
+            # Convert single values to lists
+            if tip_indices is None: # Use 8 Tips if tip_indices is None:
+                tip_indices = list(range(8)) 
+            if isinstance(well_offsets, int):
+                well_offsets = [well_offsets]
+            if well_offsets is None:
+                well_offsets = [0] * len(tip_indices)        
+
+            self.logger.info(
+                f"Emptying tips {tip_indices} into {labware} (wells: {well_offsets})"
+            )
+
+            #generate xml with input variables
+            xml = make_empty_tips_xml(
+                labware=labware,
+                liquid_class=liquid_class,
+                well_offsets=well_offsets,
+                tip_indices=tip_indices,
+            )
+
+            #log command
+            self.logger.debug(f"Empty Tips XML: {xml[:200]}...")
+
+            # Execute command
+            self._execute_command(xml)
+
+        # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            #log send of command
+            self.logger.info(f"✓ Emptied tips into {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to empty tips: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to empty tips: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # FCA (LiHa) MOVEMENT OPERATIONS
