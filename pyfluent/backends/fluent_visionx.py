@@ -3190,6 +3190,55 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             import traceback
             traceback.print_exc()
             raise TecanError(f"Failed to drop tips: {str(e)}", "VisionX", 1)
+        
+    
+    def pick_up_tips_direct(
+        self,
+        labware: str,
+        well_offsets: Optional[List[int]] = None,
+        tip_indices: Optional[List[int]] = None,
+        airgap_volume: int = DEFAULT_AIRGAP_VOLUME,
+        airgap_speed: int = DEFAULT_AIRGAP_SPEED,
+    ):
+        """Pick up tips.
+        
+        Args:
+            labware: Labware name.
+            well_offsets: List of well offsets for each tip. If None, uses the first 8 tips by default.
+            tip_indices: List of tip indices to use (0-7). If None, uses all 8 tips.
+            airgap_volume: Air gap volume in µL (default from constants).
+            airgap_speed: Air gap speed (default from constants).
+        """
+        try:
+            from .xml_commands import make_pick_up_tips_xml
+
+            self.logger.info(f"Picking up tips: {labware}, position: {well_offsets}")
+            
+            # Generate the pick-up tips XML string
+            xml = make_pick_up_tips_xml(
+                labware=labware,
+                well_offsets=well_offsets,
+                tip_indices=tip_indices,
+                airgap_volume=airgap_volume,
+                airgap_speed=airgap_speed,
+            )
+            self.logger.debug(f"PickUpTips XML: {xml[:200]}...")
+
+            # Pass the XML string directly - _execute_command will create the comtypes command object
+            self._execute_command(xml)
+            
+            # In simulation, give time for the action to appear visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)  # Allow time for simulation to show the movement
+            
+            self.logger.info(f"✓ Picked up tips from: {labware}, position: {well_offsets}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to pick up tips: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to pick up tips: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # LIQUID HANDLING (Aspirate/Dispense)
