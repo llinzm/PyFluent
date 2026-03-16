@@ -400,7 +400,7 @@ def make_pick_up_tips_xml(
     airgap_volume: int = 10,
     airgap_speed: int = 70,
 ) -> str:
-    """Generate Aspirate XML command (V5 format).
+    """Generate make_pick_up_tips XML command (V5 format).
     
     Args:
         labware: Labware name
@@ -454,6 +454,7 @@ def make_pick_up_tips_xml(
         )
 
     return xml_filled
+
 
 
 # ============================================================================
