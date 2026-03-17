@@ -538,14 +538,12 @@ def make_fca_get_fingers_xml(
     return xml_filled
 
 def make_fca_drop_fingers_xml(
-    gripper_fingers: str | None = None,
-    position: str = "BackToSource"
+    gripper_fingers: str | None = None
 ) -> str:
     """Generate DropFingers XML command.
     
     Args:
-        gripper_fingers: Labware name of gripper fingers. If none - uses BackToSource position
-        position: Position to drop fingers. Default BackToSource.
+        gripper_fingers: Labware name of gripper finger position. If none - uses BackToSource position
     
     Returns:
         XML string for FCADropFingers command
@@ -554,6 +552,7 @@ def make_fca_drop_fingers_xml(
     #if gripper fingers not defined place the mounted ones back to Source, else use the position indicated in gripper_fingers
     if gripper_fingers is None:
         gripper_fingers = ""
+        position = "BackToSource"
     else:
         position = "BackToPosition"
 

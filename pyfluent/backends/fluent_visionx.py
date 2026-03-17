@@ -3915,20 +3915,18 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             traceback.print_exc()
             raise TecanError(f"Failed to get fingers: {str(e)}", "VisionX", 1)
         
-    def fca_drop_fingers(self, gripper_fingers: str = None, position: str = "BackToSource"):
+    def fca_drop_fingers(self, gripper_fingers: str = None):
         """Drop gripper fingers (via xml execute command).
         
         Args:
-            gripper_fingers: Gripper fingers to drop. If None, uses BackToSource position.
-            position: Position to drop fingers. Default is BackToSource.
+            gripper_fingers: Gripper finger position to drop to. If None, uses BackToSource position.
         """
         try:
             from .xml_commands import make_fca_drop_fingers_xml
 
             #generate xml with input variables
             xml = make_fca_drop_fingers_xml(
-                gripper_fingers = gripper_fingers,
-                position = position
+                gripper_fingers = gripper_fingers
             )
 
             # log command
