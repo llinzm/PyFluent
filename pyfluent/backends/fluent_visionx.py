@@ -3567,6 +3567,34 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
     # ========================================================================
     # MCA (96-CHANNEL) OPERATIONS
     # ========================================================================
+    def mca_get_headadaptor(
+        self,
+        labware: str,
+        airgap: int = 0,
+    ):
+        """Get MCA headadaptor.
+        
+        Args:
+            labware: Head adaptor to get.
+            airgap: The volume for the air gap in microliters. Default is 0.
+        """
+        try:
+            from .xml_commands import make_mca_get_headadaptor_xml
+            
+            self.logger.info(f"MCA getting head adaptor: {labware}")
+            xml = make_mca_get_headadaptor_xml(labware, airgap)
+            self._execute_command(xml)
+            
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            
+            self.logger.info("✓ MCA head adaptor acquired")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to get MCA head adaptor: {e}")
+            raise TecanError(f"Failed to get MCA head adaptor: {str(e)}", "VisionX", 1)
+
 
     def mca_get_tips(
         self,
