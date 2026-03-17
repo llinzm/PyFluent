@@ -537,6 +537,41 @@ def make_fca_get_fingers_xml(
 
     return xml_filled
 
+def make_fca_drop_fingers_xml(
+    gripper_fingers: str = None,
+    position: str = "BackToSource"
+) -> str:
+    """Generate DropFingers XML command.
+    
+    Args:
+        gripper_fingers: Labware name of gripper fingers. If none - uses BackToSource position
+        position: Position to drop fingers. Default BackToSource.
+    
+    Returns:
+        XML string for FCADropFingers command
+    """
+
+    #if gripper fingers not defined place the mounted ones back to Source, else use the position indicated in gripper_fingers
+    if gripper_fingers is None:
+        gripper_fingers = ""
+    else:
+        position = "BackToPosition"
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "fca_drop_fingers.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        gripper_fingers = gripper_fingers,
+        position = position
+        )
+
+    return xml_filled
+
 # ============================================================================
 # FCA (LiHa) MOVEMENT COMMANDS
 # ============================================================================
