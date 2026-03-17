@@ -455,6 +455,61 @@ def make_pick_up_tips_xml(
 
     return xml_filled
 
+def make_set_tips_back_xml(
+    labware: str,
+    well_offsets: Optional[List[int]] = None,
+    tip_indices: Optional[List[int]] = None,
+) -> str:
+    """Generate make_set_tips_back XML command (V5 format).
+    
+    Args:
+        labware: Labware name
+        well_offsets: List of well offsets for each tip. If None, uses the first 8 tips by default.
+        tip_indices: List of tip indices to use. If None, uses all 8 tips.
+    
+    Returns:
+        XML string for Set Tips Back command
+    """
+    if tip_indices is None:
+        tip_indices = list(range(8)) # use 8 tips by default
+    if well_offsets is None:
+        well_offsets = list(range(8)) # use tips starting from A1
+    
+    # Serialized well indexes (semicolon-separated)
+    serialized_wells = ';'.join([str(wo) for wo in well_offsets]) + ';'
+    
+    # Selected wells string
+    # Multiple different wells - Tecan uses column-major ordering
+    well_names = []
+    for offset in well_offsets:
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)
+        well_names.append(f"{row_letter}{col+1}")
+    selected_wells = ";".join(well_names)
+    
+    # Tip indices
+    tips_xml = '\n'.join([
+        f'                          <Object Type="System.Int32"><int>{i}</int></Object>'
+        for i in tip_indices
+    ])
+    
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "set_tips_back.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        serialized_well_indexes = serialized_wells,
+        selected_wells = selected_wells,
+        tips_xml = tips_xml,
+        labware_name = labware
+        )
+
+    return xml_filled
 
 
 # ============================================================================
