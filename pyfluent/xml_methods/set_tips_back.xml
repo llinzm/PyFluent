@@ -29,7 +29,7 @@
                               <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
                             </Alias>
                             <ID>
-                              <AvailableID>USB:TECAN,MYRIUS,17137/LIHA:1</AvailableID>
+                              <AvailableID></AvailableID>
                             </ID>
                             <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
                               <ScriptStatementBaseDataV1>
