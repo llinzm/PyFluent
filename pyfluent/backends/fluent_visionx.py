@@ -3881,6 +3881,39 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
         except Exception as e:
             self.logger.error(f"Failed to drop fingers: {e}")
             raise TecanError(f"Failed to drop fingers: {str(e)}", "VisionX", 1)
+        
+    def fca_get_fingers(self, gripper_fingers: str):
+        """Get gripper fingers (via xml execute command).
+        
+        Args:
+            gripper_fingers: Gripper fingers to get
+        """
+        try:
+            from .xml_commands import make_fca_get_fingers_xml
+
+            #generate xml with input variables
+            xml = make_fca_get_fingers_xml(
+                gripper_fingers = gripper_fingers
+            )
+
+            # log command
+            self.logger.debug(f"FCA get fingers XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Got fingers: {gripper_fingers}")
+            
+        except ImportError:
+            raise NotImplementedError("GetFingers not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to get fingers: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to get fingers: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # GENERIC COMMAND (like C# GenericCommand)

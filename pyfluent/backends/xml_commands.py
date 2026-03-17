@@ -511,6 +511,31 @@ def make_set_tips_back_xml(
 
     return xml_filled
 
+def make_fca_get_fingers_xml(
+    gripper_fingers: str,
+) -> str:
+    """Generate GetFingers XML command.
+    
+    Args:
+        gripper_fingers: Labware name of gripper fingers
+    
+    Returns:
+        XML string for FCAGetFingers command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "fca_get_fingers.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        gripper_fingers = gripper_fingers
+        )
+
+    return xml_filled
 
 # ============================================================================
 # FCA (LiHa) MOVEMENT COMMANDS
