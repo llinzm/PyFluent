@@ -404,13 +404,13 @@ def make_pick_up_tips_xml(
     
     Args:
         labware: Labware name
-        volumes: List of volumes for each tip (µL)
-        liquid_class: Liquid class name
-        well_offsets: List of well offsets for each tip. If None, all from well 0.
+        well_offsets: List of well offsets for each tip. If None, the first 8 tips will be used.
         tip_indices: List of tip indices to use. If None, uses all tips.
+        airgap_volume: Air gap volume in µL, uses 10 by default.
+        airgap_speed: Air gap speed, uses 70 by default.
     
     Returns:
-        XML string for Aspirate command
+        XML string for pick_up_tips_direct
     """
     if tip_indices is None:
         tip_indices = list(range(8)) # use 8 tips by default
