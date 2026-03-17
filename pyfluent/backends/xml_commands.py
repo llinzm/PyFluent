@@ -538,7 +538,7 @@ def make_fca_get_fingers_xml(
     return xml_filled
 
 def make_fca_drop_fingers_xml(
-    gripper_fingers: str = None,
+    gripper_fingers: str | None = None,
     position: str = "BackToSource"
 ) -> str:
     """Generate DropFingers XML command.
