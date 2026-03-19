@@ -14,7 +14,7 @@ import logging
 import sys
 import time
 import threading
-from typing import Any, Dict, List, Optional, Callable, Tuple, Sequence, Union
+from typing import Any, Dict, List, Optional, Callable, Tuple, Sequence, Union, Literal
 import asyncio
 import warnings
 from enum import Enum, auto
@@ -3508,6 +3508,121 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             import traceback
             traceback.print_exc()
             raise TecanError(f"Failed to empty tips: {str(e)}", "VisionX", 1)
+        
+    def reagent_distribution(
+        self,
+        labware_empty_tips: str,
+        volumes: int,
+        sample_count: int,
+        DiTi_type: str,
+        DiTi_waste: str,
+        labware_source: str,
+        labware_target: str,
+        liquid_class: str,
+        selected_wells_source: Union[int, List[int]],
+        selected_wells_target: Union[int, List[int]],
+        DynamicDiTiHandling: bool = False,
+        DynamicDiTiHandling_rule: str = "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;",
+        LiquidClass_EmptyTip: str = "Empty Tip",
+        max_tip_reuse: int = 4,
+        multi_dispense: int = 12,
+        sample_direction: Literal["ColumnWise", "RowWise"] = "ColumnWise",
+        number_replicates: int = 1,
+        replicate_direction: Literal["ColumnWise", "RowWise"] = "RowWise",
+        airgap_volume: int = 10,
+        airgap_speed: int = 70,
+        tips_per_well_source: int = 8,
+        well_offset_source: int = 0,
+        tips_per_well_target: int = 1,
+        well_offset_target: int = 0,
+        tip_indices: List[int] | None = None,
+    ):
+        """Smart Command to distribute reagent from the source labware to the target labware according to sample number.
+         It generates a temporary script (adapted from xml output from scripts).
+
+        Args:
+            labware_empty_tips: Labware where remaining liquid in tips is discarded.
+            volumes: Volume dispensed into each target well (µL).
+            sample_count: Number of target wells to dispense into.
+            DiTi_type: Identifier of the disposable tip type used by the LiHa.
+            DiTi_waste: Waste location where used tips are discarded.
+            labware_source: Source labware containing the reagent.
+            labware_target: Target labware receiving the reagent.
+            liquid_class: Liquid class used for aspiration/dispensing.
+            selected_wells_source: Source well index/indices used for aspiration.
+            selected_wells_target: List of allowed target wells for dispensing.
+            DynamicDiTiHandling: Enable dynamic DiTi tip selection based on volume. Default False.
+            DynamicDiTiHandling_rule: Rule defining DiTi type selection based on volume. Default "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;".
+            LiquidClass_EmptyTip: Liquid class used when emptying tips. Default "Empty Tip".
+            max_tip_reuse: Maximum number of times a disposable tip can be reused. Default 4.
+            multi_dispense: Maximum number of dispenses per aspirate step. Default 12.
+            sample_direction: Direction of sample processing ("ColumnWise" or "RowWise"). Default "ColumnWise".
+            number_replicates: Number of replicate dispenses per sample. Default 1.
+            replicate_direction: Direction in which replicates are filled. Default "RowWise".
+            airgap_volume: Volume of air aspirated after liquid (µL). Default 10.
+            airgap_speed: Speed used when aspirating the air gap. Default 70.
+            tips_per_well_source: Number of tips allowed per source well. Default 8.
+            well_offset_source: Well offset applied to the source labware. Default 0.
+            tips_per_well_target: Number of tips allowed per target well. Default 1.
+            well_offset_target: Well offset applied to the target labware. Default 0.
+            tip_indices: LiHa tip indices to use (default: all available tips). Default is None, which uses all tips.
+            """
+
+        try:
+            from .xml_commands import make_reagent_distribution_xml        
+
+            self.logger.info(
+                f"Distributing reagent from {labware_source} to {labware_target} (sample number: {sample_count}, volume: {volumes}µL)"
+            )
+
+            #generate xml with input variables
+            xml = make_reagent_distribution_xml(
+                labware_empty_tips = labware_empty_tips,
+                volumes = volumes,
+                sample_count = sample_count,
+                DiTi_type = DiTi_type,
+                DiTi_waste = DiTi_waste,
+                labware_source = labware_source,
+                labware_target = labware_target,
+                liquid_class = liquid_class,
+                selected_wells_source = selected_wells_source,
+                selected_wells_target = selected_wells_target,
+                DynamicDiTiHandling = DynamicDiTiHandling,
+                DynamicDiTiHandling_rule = DynamicDiTiHandling_rule,
+                LiquidClass_EmptyTip = LiquidClass_EmptyTip,
+                max_tip_reuse = max_tip_reuse,
+                multi_dispense = multi_dispense,
+                sample_direction = sample_direction,
+                number_replicates = number_replicates,
+                replicate_direction = replicate_direction,
+                airgap_volume = airgap_volume,
+                airgap_speed = airgap_speed,
+                tips_per_well_source = tips_per_well_source,
+                well_offset_source = well_offset_source,
+                tips_per_well_target = tips_per_well_target,
+                well_offset_target = well_offset_target,
+                tip_indices = tip_indices
+                )
+
+            #log command
+            self.logger.debug(f"Reagent Distribution XML: {xml[:200]}...")
+
+            # Execute command
+            self._execute_command(xml)
+
+        # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            #log send of command
+            self.logger.info(f"✓ Distributed reagent from {labware_source} to {labware_target}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to distribute reagent: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to distribute reagent: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # FCA (LiHa) MOVEMENT OPERATIONS

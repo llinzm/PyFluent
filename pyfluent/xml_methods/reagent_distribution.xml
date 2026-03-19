@@ -1,0 +1,128 @@
+<ScriptGroup>
+    <Objects>
+    <Object Type="Tecan.Core.Scripting.SmartCommands.FCA.LihaReagentDistributionSmartCommand">
+        <LihaReagentDistributionSmartCommand>
+            <UseNextWhenEmpty>False</UseNextWhenEmpty>
+            <UseDynamicDiTiHandling>{DynamicDiTiHandling}</UseDynamicDiTiHandling>
+            <DynamicDiTiVolumeExpression>"{DynamicDiTiHandling_rule}"</DynamicDiTiVolumeExpression>
+            <EmptyTipContentLabwareSelection Type="Tecan.Core.Scripting.SmartCommands.FCA.Data.LiHaLabwareSelectionDataV1">
+            <LiHaLabwareSelectionDataV1>
+                <PropertyPrefix>EmptyTipContent</PropertyPrefix>
+                <LabwareName>{labware_empty_tips}</LabwareName>
+                <LabwareSelections />
+                <WellOffset>0</WellOffset>
+                <Compartment>1</Compartment>
+                <OffsetX>0</OffsetX>
+                <OffsetY>0</OffsetY>
+            </LiHaLabwareSelectionDataV1>
+            </EmptyTipContentLabwareSelection>
+            <EmptyTipContentLiquidClassName>Empty Tip</EmptyTipContentLiquidClassName>
+            <EmptyTipContentLiquidClassNameBySelection>{LiquidClass_EmptyTip}</EmptyTipContentLiquidClassNameBySelection>
+            <IsEmptyTipContentLiquidClassNameByExpressionEnabled>False</IsEmptyTipContentLiquidClassNameByExpressionEnabled>
+            <TargetVolumePerWell>{volumes}</TargetVolumePerWell>
+            <MaxNumberOfDiTiReuse>{max_tip_reuse}</MaxNumberOfDiTiReuse>
+            <MaxNumberOfMultiDispense>{multi_dispense}</MaxNumberOfMultiDispense>
+            <SampleCount>{sample_count}</SampleCount>
+            <SampleDirection>
+            <Direction>{sample_direction}</Direction>
+            </SampleDirection>
+            <ReplicatesCount>{number_replicates}</ReplicatesCount>
+            <ReplicatesDirection>
+            <Direction>{replicate_direction}</Direction>
+            </ReplicatesDirection>
+            <DitiType>
+            <AvailableID>{DiTi_type}</AvailableID>
+            </DitiType>
+            <DitiWaste>{DiTi_waste}</DitiWaste>
+            <WashWasteName>Wash Station Waste_1</WashWasteName>
+            <WashCleanerName>Wash Station Deep Cleaner_1</WashCleanerName>
+            <WashLiquidClassName>Standard Wash</WashLiquidClassName>
+            <WashLiquidClassNameBySelection>Standard Wash</WashLiquidClassNameBySelection>
+            <IsWashLiquidClassNameByExpressionEnabled>False</IsWashLiquidClassNameByExpressionEnabled>
+            <WashWasteVolume>3</WashWasteVolume>
+            <WashCleanerVolume>4</WashCleanerVolume>
+            <AirgapVolume>{airgap_volume}</AirgapVolume>
+            <AirgapSpeed>{airgap_speed}</AirgapSpeed>
+            <SourceLabwareSelection Type="Tecan.Core.Scripting.SmartCommands.FCA.Data.LiHaLabwareSelectionDataV1">
+            <LiHaLabwareSelectionDataV1>
+                <PropertyPrefix>Source</PropertyPrefix>
+                <LabwareName>{labware_source}</LabwareName>
+                <LabwareSelections>
+                <Object Type="Tecan.Core.Scripting.Commands.LiHa.UI.LabwareSectionInfo">
+                    <LabwareSectionInfo>
+                        <LabwareName>{labware_source}</LabwareName>
+                        <LabwarePosition></LabwarePosition>
+                        <LabwareAngle>0</LabwareAngle>
+                        <LabwareDimension></LabwareDimension>
+                        <LabwareWellGeometry></LabwareWellGeometry>
+                        <TipsDimension></TipsDimension>
+                        <TipsPerWell>{tips_per_well_source}</TipsPerWell>
+                        <SelectedWellIndexes>
+{selected_well_indexes_source}
+                        </SelectedWellIndexes>
+                    </LabwareSectionInfo>
+                </Object>
+                </LabwareSelections>
+                <SelectedWellsString>{selected_wells_string_source}</SelectedWellsString>
+                <WellOffset>{well_offset_source}</WellOffset>
+                <Compartment>1</Compartment>
+                <OffsetX>0</OffsetX>
+                <OffsetY>0</OffsetY>
+            </LiHaLabwareSelectionDataV1>
+            </SourceLabwareSelection>
+            <TargetLabwareSelection Type="Tecan.Core.Scripting.SmartCommands.FCA.Data.LiHaLabwareSelectionDataV1">
+            <LiHaLabwareSelectionDataV1>
+                <PropertyPrefix>Target</PropertyPrefix>
+                <LabwareName>{labware_target}</LabwareName>
+                <LabwareSelections>
+                <Object Type="Tecan.Core.Scripting.Commands.LiHa.UI.LabwareSectionInfo">
+                    <LabwareSectionInfo>
+                    <LabwareName>{labware_target}</LabwareName>
+                    <LabwarePosition></LabwarePosition>
+                    <LabwareAngle>0</LabwareAngle>
+                    <LabwareDimension></LabwareDimension>
+                    <LabwareWellGeometry></LabwareWellGeometry>
+                    <TipsDimension></TipsDimension>
+                    <TipsPerWell>{tips_per_well_target}</TipsPerWell>
+                    <SelectedWellIndexes>
+{selected_well_indexes_target}
+                    </SelectedWellIndexes>
+                    </LabwareSectionInfo>
+                </Object>
+                </LabwareSelections>
+                <SelectedWellsString>{selected_wells_string_target}</SelectedWellsString>
+                <WellOffset>{well_offset_target}</WellOffset>
+                <Compartment>1</Compartment>
+                <OffsetX>0</OffsetX>
+                <OffsetY>0</OffsetY>
+            </LiHaLabwareSelectionDataV1>
+            </TargetLabwareSelection>
+            <IsLiquidClassNameByExpressionEnabled>False</IsLiquidClassNameByExpressionEnabled>
+            <LiquidClassNameBySelection>{liquid_class}</LiquidClassNameBySelection>
+            <LiquidClassName>{liquid_class}</LiquidClassName>
+            <IsStarted>False</IsStarted>
+            <SelectedTipsIndexes>
+{selected_tips_indexes}
+            </SelectedTipsIndexes>
+            <SerializedTipsIndexes></SerializedTipsIndexes>
+            <TipSpacing>9</TipSpacing>
+            <TipOffset>0</TipOffset>
+            <TipMask></TipMask>
+            <LabwareName></LabwareName>
+            <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
+            <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
+            </Alias>
+            <ID>
+            <AvailableID></AvailableID>
+            </ID>
+            <IsBreakpoint>False</IsBreakpoint>
+            <IsDisabledForExecution>False</IsDisabledForExecution>
+            <LineNumber>2</LineNumber>
+        </LihaReagentDistributionSmartCommand>
+        </Object>
+    </Objects>
+    <Name></Name>
+    <IsBreakpoint>False</IsBreakpoint>
+    <IsDisabledForExecution>False</IsDisabledForExecution>
+    <LineNumber>0</LineNumber>
+</ScriptGroup>
