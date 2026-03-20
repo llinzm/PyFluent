@@ -659,6 +659,160 @@ def make_reagent_distribution_xml(
 
     return xml_filled
 
+def make_sample_transfer_xml(
+    labware_empty_tips: str,
+    volumes: int,
+    sample_count: int,
+    DiTi_type: str,
+    DiTi_waste: str,
+    labware_source: str,
+    labware_target: str,
+    liquid_class: str,
+    selected_wells_source: Union[int, List[int]],
+    selected_wells_target: Union[int, List[int]],
+    DynamicDiTiHandling: bool = False,
+    DynamicDiTiHandling_rule: str = "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;",
+    pooling: bool = False,
+    samples_per_pool: int = 1,
+    LiquidClass_EmptyTip: str = "Empty Tip",
+    max_tip_reuse: int = 4,
+    multi_dispense: int = 12,
+    sample_direction: Literal["ColumnWise", "RowWise"] = "ColumnWise",
+    number_replicates: int = 1,
+    replicate_direction: Literal["ColumnWise", "RowWise"] = "RowWise",
+    airgap_volume: int = 10,
+    airgap_speed: int = 70,
+    tips_per_well_source: int = 8,
+    well_offset_source: int = 0,
+    tips_per_well_target: int = 1,
+    well_offset_target: int = 0,
+    tip_indices: List[int] | None = None,
+) -> str:
+    """Generate Sample Transfer XML command.
+
+    Args:
+        labware_empty_tips: Labware where remaining liquid in tips is discarded.
+        volumes: Volume dispensed into each target well (µL).
+        sample_count: Number of target wells to dispense into.
+        DiTi_type: Identifier of the disposable tip type used by the LiHa.
+        DiTi_waste: Waste location where used tips are discarded.
+        labware_source: Source labware containing the reagent.
+        labware_target: Target labware receiving the reagent.
+        liquid_class: Liquid class used for aspiration/dispensing.
+        selected_wells_source: Source well index/indices used for aspiration.
+        selected_wells_target: List of allowed target wells for dispensing.
+        DynamicDiTiHandling: Enable dynamic DiTi tip selection based on volume. Default False.
+        DynamicDiTiHandling_rule: Rule defining DiTi type selection based on volume. Default "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;".
+        pooling: Whether to pool samples. Default False.
+        samples_per_pool: Number of samples per pool if pooling is enabled. Default 1.
+        LiquidClass_EmptyTip: Liquid class used when emptying tips. Default "Empty Tip".
+        max_tip_reuse: Maximum number of times a disposable tip can be reused. Default 4.
+        multi_dispense: Maximum number of dispenses per aspirate step. Default 12.
+        sample_direction: Direction of sample processing ("ColumnWise" or "RowWise"). Default "ColumnWise".
+        number_replicates: Number of replicate dispenses per sample. Default 1.
+        replicate_direction: Direction in which replicates are filled. Default "RowWise".
+        airgap_volume: Volume of air aspirated after liquid (µL). Default 10.
+        airgap_speed: Speed used when aspirating the air gap. Default 70.
+        tips_per_well_source: Number of tips allowed per source well. Default 8.
+        well_offset_source: Well offset applied to the source labware. Default 0.
+        tips_per_well_target: Number of tips allowed per target well. Default 1.
+        well_offset_target: Well offset applied to the target labware. Default 0.
+        tip_indices: LiHa tip indices to use (default: all available tips). Default is None, which uses all tips.
+    
+    Returns:
+        XML string for Sample Transfer command
+    """
+    # define tip indices if not provided
+    if tip_indices is None:
+        tip_indices = list(range(8))  # Default to all 8 tips for an 8-channel LiHa
+
+    selected_tips_indexes = "\n".join([f"""             <Object Type="System.Int32"><int>{i}</int></Object>""" for i in tip_indices])
+
+    # transform selected_wells to list if they are provided as single integers
+    if isinstance(selected_wells_source, int):
+        selected_wells_source = [selected_wells_source]
+    if isinstance(selected_wells_target, int):
+        selected_wells_target = [selected_wells_target]
+
+    #define well_indexes and strings for source and target: 
+    selected_well_indexes_source = "\n".join([f"                    <int>{i}</int>" for i in selected_wells_source])
+    selected_well_indexes_target = "\n".join([f"                    <int>{i}</int>" for i in selected_wells_target])
+    
+    # Selected wells strings for 96 well plates
+    if len(selected_wells_source) == 1:
+        # All same well - calculate proper well name
+        offset = selected_wells_source[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        selected_wells_string_source = f"{row_letter}{col+1}"
+    else:
+        # Multiple different wells - Tecan uses column-major ordering
+        well_names = []
+        for offset in selected_wells_source:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells_string_source = ";".join(well_names)
+
+    if len(selected_wells_target) == 1:
+        offset = selected_wells_target[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        selected_wells_string_target = f"{row_letter}{col+1}"
+    else:
+        well_names = []
+        for offset in selected_wells_target:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells_string_target = ";".join(well_names)    
+    
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "sample_transfer.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        DynamicDiTiHandling = DynamicDiTiHandling,
+        DynamicDiTiHandling_rule = DynamicDiTiHandling_rule,
+        pooling = pooling,
+        samples_per_pool = samples_per_pool,
+        labware_empty_tips = labware_empty_tips,
+        LiquidClass_EmptyTip = LiquidClass_EmptyTip,
+        volumes = volumes,
+        max_tip_reuse = max_tip_reuse,
+        multi_dispense = multi_dispense,
+        sample_count = sample_count,
+        sample_direction = sample_direction,
+        number_replicates = number_replicates,
+        replicate_direction = replicate_direction,
+        DiTi_type = DiTi_type,
+        DiTi_waste = DiTi_waste,
+        airgap_volume = airgap_volume,
+        airgap_speed = airgap_speed,
+        labware_source = labware_source,
+        tips_per_well_source = tips_per_well_source,
+        selected_well_indexes_source = selected_well_indexes_source,
+        selected_wells_string_source = selected_wells_string_source,
+        well_offset_source = well_offset_source,
+        labware_target = labware_target,
+        tips_per_well_target = tips_per_well_target,
+        selected_well_indexes_target = selected_well_indexes_target,
+        selected_wells_string_target = selected_wells_string_target,
+        well_offset_target = well_offset_target,
+        liquid_class = liquid_class,
+        selected_tips_indexes = selected_tips_indexes,
+        )
+
+    return xml_filled
+
 def make_fca_get_fingers_xml(
     gripper_fingers: str,
 ) -> str:
