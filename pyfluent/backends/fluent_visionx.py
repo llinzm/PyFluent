@@ -3548,7 +3548,7 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             DiTi_waste: Waste location where used tips are discarded.
             labware_source: Source labware containing the reagent.
             labware_target: Target labware receiving the reagent.
-            liquid_class: Liquid class used for aspiration/dispensing.
+            liquid_class: Liquid class used for aspiration/dispensing. Default Liquid Class.
             selected_wells_source: Source well index/indices used for aspiration.
             selected_wells_target: List of allowed target wells for dispensing.
             DynamicDiTiHandling: Enable dynamic DiTi tip selection based on volume. Default False.
@@ -3559,8 +3559,8 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             sample_direction: Direction of sample processing ("ColumnWise" or "RowWise"). Default "ColumnWise".
             number_replicates: Number of replicate dispenses per sample. Default 1.
             replicate_direction: Direction in which replicates are filled. Default "RowWise".
-            airgap_volume: Volume of air aspirated after liquid (µL). Default 10.
-            airgap_speed: Speed used when aspirating the air gap. Default 70.
+            airgap_volume: Volume of air aspirated after liquid (µL). Default Airgap Volume.
+            airgap_speed: Speed used when aspirating the air gap. Default Airgap Speed.
             tips_per_well_source: Number of tips allowed per source well. Default 8.
             well_offset_source: Well offset applied to the source labware. Default 0.
             tips_per_well_target: Number of tips allowed per target well. Default 1.
