@@ -1427,22 +1427,22 @@ def make_mca384_move_xml(
     return xml_filled
 
 
-def make_mca384_get_headadaptor_xml(
+def make_mca384_get_headadapter_xml(
     labware: str,
     airgap: int = 0
 ) -> str:
-    """Generate MCA Get Head Adaptor XML command.
+    """Generate MCA Get Head Adapter XML command.
     
     Args:
-        labware: Head adaptor to get
+        labware: Head adapter to get
         airgap: The volume for the air gap in microliters. Default is 0.
     
     Returns:
-        XML string for MCAGetHeadadaptor command
+        XML string for MCAGetHeadadapter command
     """
 
     # Path to the XML file
-    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_get_adaptor.xml"
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_get_adapter.xml"
 
     # Read it in as a string
     with open(xml_path, "r", encoding="utf-8") as f:

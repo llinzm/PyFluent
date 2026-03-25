@@ -4018,33 +4018,33 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             self.logger.error(f"Failed to move MCA: {e}")
             raise TecanError(f"Failed to move MCA: {str(e)}", "VisionX", 1)
 
-    def mca384_get_headadaptor(
+    def mca384_get_headadapter(
             self,
             labware: str,
             airgap: int = 0,
         ):
-            """Get MCA headadaptor.
+            """Get MCA headadapter.
             
             Args:
-                labware: Head adaptor to get.
+                labware: Head adapter to get.
                 airgap: The volume for the air gap in microliters. Default is 0.
             """
             try:
-                from .xml_commands import make_mca384_get_headadaptor_xml
+                from .xml_commands import make_mca384_get_headadapter_xml
                 
-                self.logger.info(f"MCA getting head adaptor: {labware}")
-                xml = make_mca384_get_headadaptor_xml(labware, airgap)
+                self.logger.info(f"MCA getting head adapter: {labware}")
+                xml = make_mca384_get_headadapter_xml(labware, airgap)
                 self._execute_command(xml)
                 
                 if self.simulation_mode:
                     import time
                     time.sleep(1.5)
                 
-                self.logger.info("✓ MCA head adaptor mounted")
+                self.logger.info("✓ MCA head adapter mounted")
                 
             except Exception as e:
-                self.logger.error(f"Failed to get MCA head adaptor: {e}")
-                raise TecanError(f"Failed to get MCA head adaptor: {str(e)}", "VisionX", 1)
+                self.logger.error(f"Failed to get MCA head adapter: {e}")
+                raise TecanError(f"Failed to get MCA head adapter: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # RGA (GRIPPER) OPERATIONS
