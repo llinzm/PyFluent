@@ -1456,6 +1456,102 @@ def make_mca384_get_headadapter_xml(
 
     return xml_filled
 
+
+def make_mca384_get_tips_xml(
+    DiTis: str,
+    adapter_plate: str,
+    blowout_airgap: int = 0,
+    columns: int | None = None,
+    rows: int | None = None,
+    tip_row: int = 1,
+    tip_col: int = 1
+) -> str:
+    """Generate MCA GetTips XML command.
+    
+    Args:
+        DiTis : str
+            Name of the DiTi type to use.
+        adapter_plate : str
+            Name of the adapter plate mounted on the MCA384 head.
+            Options: 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+        blowout_airgap : int, default=0
+            Airgap volume (in µL) to apply during tip blowout.
+        columns : int | None
+            Number of columns to pick up (partial tip pickup). 
+            Can be None if not limiting columns. Either `columns` or `rows` can be defined.
+        rows : int | None
+            Number of rows to pick up (partial tip pickup). 
+            Can be None if not limiting rows. Either `columns` or `rows` can be defined.
+        tip_row : int, default=1
+            Row index of the first tip to pick up.
+        tip_col : int, default=1
+            Column index of the first tip to pick up.
+    
+    Returns:
+        XML string for GetTips command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry + mounting behavior
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false"),
+        "DiTi384.Combo": (24, 16, 4.5, "false"),
+        "DiTi96.Combo": (24, 16, 4.5, "false"),  # still 384 geometry
+        "DiTi96": (12, 8, 9, "true"),
+        "DiTi96.ExtVol": (12, 8, 9, "true"),
+    }
+
+    tip_x_count, tip_y_count, tip_spacing, Mount_DiTis = ADAPTER_GEOMETRY[adapter_name]
+
+    # Define Tip Pick up layout
+    # start position 
+    first_x_tip = tip_col
+    first_y_tip = tip_row
+
+    #End positions
+    last_x_tip = tip_x_count if columns is None else tip_col + columns - 1
+    last_y_tip = tip_y_count if rows is None else tip_row + rows - 1
+
+    # define columns and rows for xml
+    columns = columns if columns is not None else 0
+    rows = rows if rows is not None else 0
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_get_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        blowout_airgap = blowout_airgap,
+        DiTis = DiTis,
+        columns = columns,
+        rows = rows,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        Mount_DiTis = Mount_DiTis,
+        tip_spacing = tip_spacing,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+    )
+
+    return xml_filled
+
 # ============================================================================
 # RGA (GRIPPER) MOVEMENT COMMANDS
 # ============================================================================

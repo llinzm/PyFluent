@@ -4045,6 +4045,64 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             except Exception as e:
                 self.logger.error(f"Failed to get MCA head adapter: {e}")
                 raise TecanError(f"Failed to get MCA head adapter: {str(e)}", "VisionX", 1)
+            
+    
+    def mca384_get_tips(
+            self,
+            DiTis: str,
+            adapter_plate: str,
+            blowout_airgap: int = 0,
+            columns: int | None = None,
+            rows: int | None = None,
+            tip_row: int = 1,
+            tip_col: int = 1
+        ):
+        """MCA GetTips command.
+        
+        Args:
+            DiTis : str
+                Name of the DiTi type to use.
+            adapter_plate : str
+                Name of the adapter plate mounted on the MCA384 head.
+                Options: 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+            blowout_airgap : int, default=0
+                Airgap volume (in µL) to apply during tip blowout.
+            columns : int | None
+                Number of columns to pick up (partial tip pickup). 
+                Can be None if not limiting columns. Either `columns` or `rows` can be defined.
+            rows : int | None
+                Number of rows to pick up (partial tip pickup). 
+                Can be None if not limiting rows. Either `columns` or `rows` can be defined.
+            tip_row : int, default=1
+                Row index of the first tip to pick up.
+            tip_col : int, default=1
+                Column index of the first tip to pick up.
+        """
+
+        try:
+            from .xml_commands import make_mca384_get_tips_xml
+            
+            self.logger.info(f"MCA {adapter_plate} getting tips {DiTis}")
+            xml = make_mca384_get_tips_xml(
+                DiTis = DiTis,
+                adapter_plate = adapter_plate,
+                blowout_airgap = blowout_airgap,
+                columns = columns,
+                rows = rows,
+                tip_row = tip_row,
+                tip_col = tip_col
+            )
+            self._execute_command(xml)
+            
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+            
+            self.logger.info("✓ MCA picked up tips.")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to get tips with MCA: {e}")
+            raise TecanError(f"Failed to get tips with MCA: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # RGA (GRIPPER) OPERATIONS
