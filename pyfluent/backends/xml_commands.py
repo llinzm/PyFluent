@@ -1026,35 +1026,6 @@ def make_fca_move_to_safe_position_xml(
 # MCA (96-CHANNEL) MOVEMENT COMMANDS  
 # ============================================================================
 
-def make_mca_get_headadaptor_xml(
-    labware: str,
-    airgap: int = 0
-) -> str:
-    """Generate MCA Get Head Adaptor XML command.
-    
-    Args:
-        labware: Head adaptor to get
-        airgap: The volume for the air gap in microliters. Default is 0.
-    
-    Returns:
-        XML string for MCAGetHeadadaptor command
-    """
-
-    # Path to the XML file
-    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca_get_adaptor.xml"
-
-    # Read it in as a string
-    with open(xml_path, "r", encoding="utf-8") as f:
-        xml_template = f.read()
-
-    # replace variables
-    xml_filled = xml_template.format( 
-        labware = labware,
-        airgap = airgap
-        )
-
-    return xml_filled
-
 def make_mca_get_tips_xml(
     diti_type: str = "TOOLTYPE:LiHa.TecanDiTi/TOOLNAME:MCA, 150ul Filtered SBS",
     airgap_volume: int = 10,
@@ -1455,6 +1426,35 @@ def make_mca384_move_xml(
 
     return xml_filled
 
+
+def make_mca384_get_headadaptor_xml(
+    labware: str,
+    airgap: int = 0
+) -> str:
+    """Generate MCA Get Head Adaptor XML command.
+    
+    Args:
+        labware: Head adaptor to get
+        airgap: The volume for the air gap in microliters. Default is 0.
+    
+    Returns:
+        XML string for MCAGetHeadadaptor command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca_get_adaptor.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        labware = labware,
+        airgap = airgap
+        )
+
+    return xml_filled
 
 # ============================================================================
 # RGA (GRIPPER) MOVEMENT COMMANDS
