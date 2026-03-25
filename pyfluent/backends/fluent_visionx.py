@@ -4030,10 +4030,10 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
                 airgap: The volume for the air gap in microliters. Default is 0.
             """
             try:
-                from .xml_commands import make_mca_get_headadaptor_xml
+                from .xml_commands import make_mca384_get_headadaptor_xml
                 
                 self.logger.info(f"MCA getting head adaptor: {labware}")
-                xml = make_mca_get_headadaptor_xml(labware, airgap)
+                xml = make_mca384_get_headadaptor_xml(labware, airgap)
                 self._execute_command(xml)
                 
                 if self.simulation_mode:

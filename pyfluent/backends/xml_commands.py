@@ -1442,7 +1442,7 @@ def make_mca384_get_headadaptor_xml(
     """
 
     # Path to the XML file
-    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca_get_adaptor.xml"
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_get_adaptor.xml"
 
     # Read it in as a string
     with open(xml_path, "r", encoding="utf-8") as f:
