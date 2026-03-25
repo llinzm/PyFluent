@@ -1370,6 +1370,93 @@ def make_mca_move_to_safe_position_xml(
 
 
 # ============================================================================
+# MCA (384-CHANNEL) MOVEMENT COMMANDS  
+# ============================================================================
+
+def make_mca384_move_xml(
+        movement_type: str,
+        movement_distance: int,
+        movement_speed: int = 100,
+        Z_offset: int = 0,
+        Z_position: str = "ZTravel",
+        adapter_plate: str = "Nothing mounted",
+        labware: str = "",
+        first_x_tip: int | str = "",
+        first_y_tip: int | str = "",
+        last_x_tip: int | str = "",
+        last_y_tip: int | str = "",
+):
+    """
+    Generate MCA384_move XML command.
+
+    Args:
+    movement_type : str
+        The type of movement to perform. 
+        Options: moveXonly, moveYonly, moveZonly, LocalZTravel, GlobalZTravel
+    movement_distance : int
+        Distance to move (in mm).
+    movement_speed : int, default=100
+        Speed of the movement.
+    Z_offset: int, default 0
+        Z-offset from final Z-position.
+    Z_position: str, default ZTravel.
+        Z_position after movement.
+        Options: ZTravel, ZStart, ZDispense, ZMax, ZBottom
+    adapter_plate : str, default=Nothing mounted
+        Name of the adapter plate mounted on the MCA384 head.
+        Options: Nothing mounted, 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+    labware : str, default=""
+        Name of the labware plate to target. Needed for LocalZTravel and GlobalZTravel.
+    first_x_tip : int | str, default=""
+        X-coordinate of the first tip mounted. Needed for LocalZTravel and GlobalZTravel.
+    first_y_tip : int | str, default=""
+        Y-coordinate of the first tip mounted. Needed for LocalZTravel and GlobalZTravel.
+    last_x_tip : int | str, default=""
+        X-coordinate of the last tip mounted. Needed for LocalZTravel and GlobalZTravel.
+    last_y_tip : int | str, default=""
+        Y-coordinate of the last tip mounted. Needed for LocalZTravel and GlobalZTravel.
+
+    Returns:
+        The XML string for MCA384_move command.
+    """
+    
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol",
+        "Nothing mounted": "NoAdapter"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_move.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    xml_filled = xml_template.format( 
+        movement_type = movement_type,
+        movement_speed = movement_speed,
+        movement_distance = movement_distance,
+        Z_offset = Z_offset,
+        Z_position = Z_position,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        labware = labware,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+        )
+
+    return xml_filled
+
+
+# ============================================================================
 # RGA (GRIPPER) MOVEMENT COMMANDS
 # ============================================================================
 

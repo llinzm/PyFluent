@@ -3970,6 +3970,84 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             raise TecanError(f"Failed to move MCA to safe position: {str(e)}", "VisionX", 1)
 
     # ========================================================================
+    # MCA (384-CHANNEL) OPERATIONS
+    # ========================================================================
+    
+    def mca384_move(
+            self,
+            movement_type: str,
+            movement_distance: int,
+            movement_speed: int = 100,
+            Z_offset: int = 0,
+            Z_position: str = "ZTravel",
+            adapter_plate: str = "Nothing mounted",
+            labware: str = "",
+            first_x_tip: int | str = "",
+            first_y_tip: int | str = "",
+            last_x_tip: int | str = "",
+            last_y_tip: int | str = "",
+            ):
+        """
+        Move MCA (384-channel arm) to specific position.
+
+        Args:
+            movement_type : str
+                The type of movement to perform. 
+                Options: moveXonly, moveYonly, moveZonly, LocalZTravel, GlobalZTravel
+            movement_distance : int
+                Distance to move (in mm).
+            movement_speed : int, default=100
+                Speed of the movement.
+            Z_offset: int, default 0
+                Z-offset from final Z-position.
+            Z_position: str, default ZTravel.
+                Z_position after movement.
+                Options: ZTravel, ZStart, ZDispense, ZMax, ZBottom
+            adapter_plate : str, default=Nothing mounted
+                Name of the adapter plate mounted on the MCA384 head.
+                Options: Nothing mounted, 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+            labware : str, default=""
+                Name of the labware plate to target. Needed for LocalZTravel and GlobalZTravel.
+            first_x_tip : int | str, default=""
+                X-coordinate of the first tip mounted. Needed for LocalZTravel and GlobalZTravel.
+            first_y_tip : int | str, default=""
+                Y-coordinate of the first tip mounted. Needed for LocalZTravel and GlobalZTravel.
+            last_x_tip : int | str, default=""
+                X-coordinate of the last tip mounted. Needed for LocalZTravel and GlobalZTravel.
+            last_y_tip : int | str, default=""
+                Y-coordinate of the last tip mounted. Needed for LocalZTravel and GlobalZTravel.
+        """
+        try:
+            from .xml_commands import make_mca384_move_xml
+            
+            self.logger.info(f"MCA moving in {movement_type}")
+            xml = make_mca384_move_xml(
+                movement_type = movement_type,
+                movement_speed = movement_speed,
+                movement_distance = movement_distance,
+                Z_offset = Z_offset,
+                Z_position = Z_position,
+                adapter_plate = adapter_plate,
+                labware = labware,
+                first_x_tip = first_x_tip,
+                first_y_tip = first_y_tip,
+                last_x_tip = last_x_tip,
+                last_y_tip = last_y_tip,
+            )
+            self._execute_command(xml)
+            
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+            
+            self.logger.info("✓ MCA moved.")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to move MCA: {e}")
+            raise TecanError(f"Failed to move MCA: {str(e)}", "VisionX", 1)
+
+
+    # ========================================================================
     # RGA (GRIPPER) OPERATIONS
     # ========================================================================
 
