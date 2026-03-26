@@ -1552,6 +1552,41 @@ def make_mca384_get_tips_xml(
 
     return xml_filled
 
+
+def make_mca384_drop_headadapter_xml(
+    labware: str = "",
+    airgap: int = 0
+) -> str:
+    """Generate MCA Drop Head Adapter XML command.
+    
+    Args:
+        labware: New head adapter to get after drop off. Default is "".
+        airgap: The volume for the air gap in microliters. Default is 0.
+    
+    Returns:
+        XML string for mca384_drop_headadapter command
+    """
+
+    # If new head adapter is provided in labware, pick it up.
+    new_adapter = "true" if labware else "false"
+
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_drop_adapter.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        labware = labware,
+        airgap = airgap,
+        new_adapter = new_adapter
+        )
+
+    return xml_filled
+
 # ============================================================================
 # RGA (GRIPPER) MOVEMENT COMMANDS
 # ============================================================================

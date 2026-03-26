@@ -4045,7 +4045,40 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             except Exception as e:
                 self.logger.error(f"Failed to get MCA head adapter: {e}")
                 raise TecanError(f"Failed to get MCA head adapter: {str(e)}", "VisionX", 1)
+
+    def mca384_drop_headadapter(
+            self,
+            labware: str ="",
+            airgap: int = 0,
+        ):
+            """Drop MCA headadapter.
             
+            Args:
+                labware: Optional head adapter to get, after current head adapter is dropped. Default is "".
+                airgap: The volume for the air gap in microliters. Default is 0.
+            """
+            try:
+                from .xml_commands import make_mca384_drop_headadapter_xml
+                
+                self.logger.info(
+                    f"MCA dropping head adapter."
+                    + (f" Picking up {labware} head adapter." if labware else "")
+                    )
+                xml = make_mca384_drop_headadapter_xml(labware, airgap)
+                self._execute_command(xml)
+                
+                if self.simulation_mode:
+                    import time
+                    time.sleep(1.5)
+                
+                self.logger.info(
+                    f"✓ MCA head adapter dropped"
+                    + (f" Picked up {labware} head adapter." if labware else "")
+                    )
+                
+            except Exception as e:
+                self.logger.error(f"Failed to drop MCA head adapter: {e}")
+                raise TecanError(f"Failed to drop MCA head adapter: {str(e)}", "VisionX", 1)        
     
     def mca384_get_tips(
             self,
