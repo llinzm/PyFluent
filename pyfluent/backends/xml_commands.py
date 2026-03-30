@@ -1552,6 +1552,83 @@ def make_mca384_get_tips_xml(
 
     return xml_filled
 
+def make_mca384_drop_tips_xml(
+    labware: str,
+    adapter_plate: str,
+) -> str:
+    """Generate MCA DropTips XML command.
+    
+    Args:
+        labware : str
+            Name of the waste.
+        adapter_plate : str
+            Name of the adapter plate mounted on the MCA384 head.
+            Options: 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+    
+    Returns:
+        XML string for DropTips command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry + mounting behavior
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false"),
+        "DiTi384.Combo": (24, 16, 4.5, "false"),
+        "DiTi96.Combo": (24, 16, 4.5, "false"),  # still 384 geometry
+        "DiTi96": (12, 8, 9, "true"),
+        "DiTi96.ExtVol": (12, 8, 9, "true"),
+    }
+
+    tip_x_count, tip_y_count, tip_spacing, Mount_DiTis = ADAPTER_GEOMETRY[adapter_name]
+
+    # Define Tip Pick up layout
+    # start position 
+    first_x_tip = 1
+    first_y_tip = 1
+
+    # End positions
+    last_x_tip = tip_x_count 
+    last_y_tip = tip_y_count 
+
+    # Define columns and rows
+    columns = tip_x_count
+    rows = tip_y_count
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_drop_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        labware = labware,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        Mount_DiTis = Mount_DiTis,
+        columns = columns,
+        rows = rows,
+        tip_spacing = tip_spacing,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+    )
+
+    return xml_filled
+
 
 def make_mca384_drop_headadapter_xml(
     labware: str = "",

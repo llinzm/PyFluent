@@ -4136,6 +4136,42 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
         except Exception as e:
             self.logger.error(f"Failed to get tips with MCA: {e}")
             raise TecanError(f"Failed to get tips with MCA: {str(e)}", "VisionX", 1)
+        
+    
+    def mca384_drop_tips(
+            self,
+            labware: str,
+            adapter_plate: str,
+        ):
+        """MCA DropTips command.
+        
+        Args:
+            labware : str
+                Name of the waste.
+            adapter_plate : str
+                Name of the adapter plate mounted on the MCA384 head.
+                Options: 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+        """
+
+        try:
+            from .xml_commands import make_mca384_drop_tips_xml
+            
+            self.logger.info(f"MCA {adapter_plate} dropping tips to {labware}")
+            xml = make_mca384_drop_tips_xml(
+                labware = labware,
+                adapter_plate = adapter_plate,
+            )
+            self._execute_command(xml)
+            
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+            
+            self.logger.info("✓ MCA dropped tips.")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to drop tips with MCA: {e}")
+            raise TecanError(f"Failed to drop tips with MCA: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # RGA (GRIPPER) OPERATIONS
