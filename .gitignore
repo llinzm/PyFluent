@@ -25,6 +25,8 @@ ENV/
 *.swp
 *.swo
 *~
+*pyproject.toml
+*uv.lock
 
 # Testing
 .pytest_cache/
