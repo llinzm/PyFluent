@@ -10,3 +10,4 @@ out = create_plate_transfer_worklist(
 
 out.print_operations()
 out.print_summary()
+print(out.to_csv())
