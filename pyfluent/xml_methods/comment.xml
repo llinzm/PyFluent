@@ -1,0 +1,17 @@
+<ScriptGroup>
+  <Objects>
+    <Object Type="Tecan.Core.Scripting.CommentStatement">
+      <CommentStatement>
+        <Comment>{text}</Comment>
+        <ShowInRuntimeController>False</ShowInRuntimeController>
+        <IsBreakpoint>False</IsBreakpoint>
+        <IsDisabledForExecution>False</IsDisabledForExecution>
+        <LineNumber>1</LineNumber>
+      </CommentStatement>
+    </Object>
+  </Objects>
+  <Name></Name>
+  <IsBreakpoint>False</IsBreakpoint>
+  <IsDisabledForExecution>False</IsDisabledForExecution>
+  <LineNumber>0</LineNumber>
+</ScriptGroup>

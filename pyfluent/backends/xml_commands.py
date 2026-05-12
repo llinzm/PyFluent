@@ -866,9 +866,120 @@ def make_fca_drop_fingers_xml(
         xml_template = f.read()
 
     # replace variables
-    xml_filled = xml_template.format( 
+    xml_filled = xml_template.format(
         gripper_fingers = gripper_fingers,
         position = position
+        )
+
+    return xml_filled
+
+def make_rga_get_fingers_xml(
+    gripper_fingers: str,
+) -> str:
+    """Generate RGA GetFingers XML command.
+
+    Args:
+        gripper_fingers: Labware name of gripper fingers (e.g. "Centric[001]", "Eccentric[001]")
+
+    Returns:
+        XML string for RGA GetFingers command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "rga_get_fingers.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        gripper_fingers = gripper_fingers
+        )
+
+    return xml_filled
+
+def make_rga_drop_fingers_xml(
+    position: str = "BackToSource",
+) -> str:
+    """Generate RGA DropFingers XML command.
+
+    Args:
+        position: Drop position (e.g. "BackToSource")
+
+    Returns:
+        XML string for RGA DropFingers command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "rga_drop_fingers.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        position = position
+        )
+
+    return xml_filled
+
+# ============================================================================
+# SCRIPTING / FLOW CONTROL COMMANDS
+# ============================================================================
+
+def make_comment_xml(
+    text: str,
+) -> str:
+    """Generate Comment XML command.
+
+    Args:
+        text: Comment text to display in the script
+
+    Returns:
+        XML string for Comment command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "comment.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        text = text
+        )
+
+    return xml_filled
+
+def make_call_subroutine_xml(
+    name: str,
+    mode: str = "Synchronous",
+) -> str:
+    """Generate CallSubroutine XML command.
+
+    Args:
+        name: Name of the subroutine to call
+        mode: Execution mode (e.g. "Synchronous")
+
+    Returns:
+        XML string for CallSubroutine command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "call_subroutine.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        name = name,
+        mode = mode
         )
 
     return xml_filled

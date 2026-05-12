@@ -4415,7 +4415,145 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             self.logger.error(f"Failed to drop fingers: {e}")
             import traceback
             traceback.print_exc()
-            raise TecanError(f"Failed to drop fingers: {str(e)}", "VisionX", 1)   
+            raise TecanError(f"Failed to drop fingers: {str(e)}", "VisionX", 1)
+
+    def rga_get_fingers(self, gripper_fingers: str):
+        """Get RGA gripper fingers (via xml execute command).
+
+        Args:
+            gripper_fingers: Gripper fingers to get (e.g. "Centric[001]", "Eccentric[001]")
+        """
+        try:
+            from .xml_commands import make_rga_get_fingers_xml
+
+            #generate xml with input variables
+            xml = make_rga_get_fingers_xml(
+                gripper_fingers = gripper_fingers
+            )
+
+            # log command
+            self.logger.debug(f"RGA get fingers XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Got RGA fingers: {gripper_fingers}")
+
+        except ImportError:
+            raise NotImplementedError("RGA GetFingers not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to get RGA fingers: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to get RGA fingers: {str(e)}", "VisionX", 1)
+
+    def rga_drop_fingers(self, position: str = "BackToSource"):
+        """Drop RGA gripper fingers (via xml execute command).
+
+        Args:
+            position: Drop position (e.g. "BackToSource")
+        """
+        try:
+            from .xml_commands import make_rga_drop_fingers_xml
+
+            #generate xml with input variables
+            xml = make_rga_drop_fingers_xml(
+                position = position
+            )
+
+            # log command
+            self.logger.debug(f"RGA drop fingers XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Dropped RGA fingers: {position}")
+
+        except ImportError:
+            raise NotImplementedError("RGA DropFingers not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to drop RGA fingers: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to drop RGA fingers: {str(e)}", "VisionX", 1)
+
+    # ========================================================================
+    # SCRIPTING / FLOW CONTROL COMMANDS
+    # ========================================================================
+
+    def comment(self, text: str):
+        """Insert a comment statement into the script (via xml execute command).
+
+        Args:
+            text: Comment text to display in the script
+        """
+        try:
+            from .xml_commands import make_comment_xml
+
+            #generate xml with input variables
+            xml = make_comment_xml(
+                text = text
+            )
+
+            # log command
+            self.logger.debug(f"Comment XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Comment: {text}")
+
+        except ImportError:
+            raise NotImplementedError("Comment not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to add comment: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to add comment: {str(e)}", "VisionX", 1)
+
+    def call_subroutine(self, name: str, mode: str = "Synchronous"):
+        """Call a subroutine (via xml execute command).
+
+        Args:
+            name: Name of the subroutine to call
+            mode: Execution mode (e.g. "Synchronous")
+        """
+        try:
+            from .xml_commands import make_call_subroutine_xml
+
+            #generate xml with input variables
+            xml = make_call_subroutine_xml(
+                name = name,
+                mode = mode
+            )
+
+            # log command
+            self.logger.debug(f"Call subroutine XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Called subroutine: {name} ({mode})")
+
+        except ImportError:
+            raise NotImplementedError("CallSubroutine not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to call subroutine: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to call subroutine: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # GENERIC COMMAND (like C# GenericCommand)
