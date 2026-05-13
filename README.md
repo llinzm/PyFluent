@@ -5,6 +5,30 @@
 
 **PyFluent** is a Python library for controlling Tecan Fluent liquid handling robots. It provides a clean, Pythonic interface to control Tecan Fluent systems through the Tecan VisionX .NET API, with full PyLabRobot compatibility.
 
+> **Fork notice.** This is a personal fork of [SLKS99/PyFluent](https://github.com/SLKS99/PyFluent),
+> adapted for a local FluentControl setup. It is **not** intended as a drop-in
+> replacement for upstream and may diverge in interface and behavior.
+
+## What's different in this fork
+
+This fork extends the XML-command backend with additional FluentControl
+operations and refactors the existing ones to load their XML templates from
+files in `pyfluent/xml_methods/` instead of inlined strings.
+
+**New commands**
+- Liquid handling: `mix`, `pick_up_tips` (direct), `set_tips_back`,
+  `empty_tips`, `reagent_distribution`, `sample_transfer`
+- FCA gripper: `fca_get_fingers`, `fca_drop_fingers`
+- MCA384 head: `mca384_get_tips`, `mca384_drop_tips`,
+  `mca384_get_adapter`, `mca384_drop_adapter`, `mca384_move`
+
+**Refactors**
+- `aspirate`, `dispense`, `get_tips`, `drop_tips` XML moved out of
+  `xml_commands.py` into standalone files under `pyfluent/xml_methods/`,
+  loaded at runtime.
+- Import adjustments in `fluent_visionx.py` for the local FluentControl
+  environment.
+
 ## Features
 
 -  **Direct .NET API Integration** - Uses Tecan's native VisionX .NET API (Tecan.VisionX.API.V2)
