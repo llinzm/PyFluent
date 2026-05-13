@@ -1,6 +1,7 @@
 """PyFluent - Python library for controlling Tecan Fluent liquid handling robots."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.0_adapted"
+print(f"Imported adapted PyFluent Version: {__version__}")
 
 from .backends.fluent_visionx import FluentVisionX, PYLABROBOT_AVAILABLE
 from .backends.errors import TecanError

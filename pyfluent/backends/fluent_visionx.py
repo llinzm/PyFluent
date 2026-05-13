@@ -14,12 +14,13 @@ import logging
 import sys
 import time
 import threading
-from typing import Any, Dict, List, Optional, Callable, Tuple, Sequence, Union
+from typing import Any, Dict, List, Optional, Callable, Tuple, Sequence, Union, Literal
 import asyncio
 import warnings
 from enum import Enum, auto
 
 # Import constants for default values
+from pyfluent.backends.xml_commands import make_reagent_distribution_xml
 from pyfluent.constants import (
     DEFAULT_LIQUID_CLASS,
     DEFAULT_DITI_TYPE,
@@ -3038,10 +3039,10 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
         try:
             # Import command class from VisionX API
             from Tecan.VisionX.API.V2.Commands import AddLabware as AddLabwareCmd
-            from Tecan.VisionX.API.V2.Implementation.Commands import AddLabware as AddLabwareImpl
+            #from Tecan.VisionX.API.V2.Implementation.Commands import AddLabware as AddLabwareImpl
             
             # Create command (like C#: ICommand addLabware = new AddLabware(...))
-            command = AddLabwareImpl(labware_name, labware_type, target_location, rotation, position, barcode, has_lid)
+            command = AddLabwareCmd(labware_name, labware_type, target_location, rotation, position, barcode, has_lid)
             self._execute_command(command)
             self.logger.info(f"Added labware {labware_name} to {target_location}")
             
@@ -3088,8 +3089,8 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             only_use_selected_site: Only use selected site (default: True)
         """
         try:
-            from Tecan.VisionX.API.V2.Implementation.Commands import TransferLabware as TransferLabwareImpl
-            
+            from Tecan.VisionX.API.V2.Commands import TransferLabware as TransferLabwareImpl
+
             command = TransferLabwareImpl(labware_name, target_location, target_position, only_use_selected_site)
             self._execute_command(command)
             self.logger.info(f"Transferred labware {labware_name} to {target_location}")
@@ -3107,7 +3108,7 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             labware_name: Name of the labware to transfer back
         """
         try:
-            from Tecan.VisionX.API.V2.Implementation.Commands import TransferLabware as TransferLabwareImpl
+            from Tecan.VisionX.API.V2.Commands import TransferLabware as TransferLabwareImpl
             
             command = TransferLabwareImpl(labware_name)
             self._execute_command(command)
@@ -3190,6 +3191,97 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             import traceback
             traceback.print_exc()
             raise TecanError(f"Failed to drop tips: {str(e)}", "VisionX", 1)
+        
+    
+    def pick_up_tips_direct(
+        self,
+        labware: str,
+        well_offsets: Optional[List[int]] = None,
+        tip_indices: Optional[List[int]] = None,
+        airgap_volume: int = DEFAULT_AIRGAP_VOLUME,
+        airgap_speed: int = DEFAULT_AIRGAP_SPEED,
+    ):
+        """Pick up tips.
+        
+        Args:
+            labware: Labware name.
+            well_offsets: List of well offsets for each tip. If None, uses the first 8 tips by default.
+            tip_indices: List of tip indices to use (0-7). If None, uses all 8 tips.
+            airgap_volume: Air gap volume in µL (default from constants).
+            airgap_speed: Air gap speed (default from constants).
+        """
+        try:
+            from .xml_commands import make_pick_up_tips_xml
+
+            self.logger.info(f"Picking up tips: {labware}, position: {well_offsets}")
+            
+            # Generate the pick-up tips XML string
+            xml = make_pick_up_tips_xml(
+                labware=labware,
+                well_offsets=well_offsets,
+                tip_indices=tip_indices,
+                airgap_volume=airgap_volume,
+                airgap_speed=airgap_speed,
+            )
+            self.logger.debug(f"PickUpTips XML: {xml[:200]}...")
+
+            # Pass the XML string directly - _execute_command will create the comtypes command object
+            self._execute_command(xml)
+            
+            # In simulation, give time for the action to appear visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)  # Allow time for simulation to show the movement
+            
+            self.logger.info(f"✓ Picked up tips from: {labware}, position: {well_offsets}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to pick up tips: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to pick up tips: {str(e)}", "VisionX", 1)
+        
+    def set_tips_back(
+        self,
+        labware: str,
+        well_offsets: Optional[List[int]] = None,
+        tip_indices: Optional[List[int]] = None
+    ):
+        """Set Tips back command.
+        
+        Args:
+            labware: Labware name.
+            well_offsets: List of well offsets for each tip. If None, uses the first 8 tips by default.
+            tip_indices: List of tip indices to use (0-7). If None, uses all 8 tips.
+        """
+        try:
+            from .xml_commands import make_set_tips_back_xml
+
+            self.logger.info(f"Setting back tips: {labware}, position: {well_offsets}")
+            
+            # Generate the pick-up tips XML string
+            xml = make_set_tips_back_xml(
+                labware=labware,
+                well_offsets=well_offsets,
+                tip_indices=tip_indices,
+            )
+            self.logger.debug(f"Setting back tips XML: {xml[:200]}...")
+
+            # Pass the XML string directly - _execute_command will create the comtypes command object
+            self._execute_command(xml)
+            
+            # In simulation, give time for the action to appear visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)  # Allow time for simulation to show the movement
+            
+            self.logger.info(f"✓ Set tips back to: {labware}, position: {well_offsets}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to set tips back: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to set tips back: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # LIQUID HANDLING (Aspirate/Dispense)
@@ -3290,6 +3382,369 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             import traceback
             traceback.print_exc()
             raise TecanError(f"Failed to dispense: {str(e)}", "VisionX", 1)
+
+    # ========================================================================
+    # LIQUID HANDLING (further commands)
+    # ========================================================================
+
+    def mix_volume(
+        self,
+        volumes: Union[int, List[int]],
+        labware: str,
+        liquid_class: str = DEFAULT_LIQUID_CLASS,
+        well_offsets: Optional[Union[int, List[int]]] = None,
+        tip_indices: Optional[List[int]] = None,
+        cycles: int = 1
+    ):
+        """Mix liquid (adapted from xml output from scripts).
+        
+        Args:
+            volumes: Volume(s) to mix in µL. Can be single int or list for multi-channel.
+            labware: Name of the labware to mix in
+            liquid_class: Liquid class to use (default from constants)
+            well_offsets: Well offset(s). Can be single int or list. If None, all from well 0.
+            tip_indices: List of tip indices to use. If None, uses all 8 tips.
+            cycles: Number of mix cycles (default 1)
+        """
+        try:
+            from .xml_commands import make_mix_xml
+
+            # Convert single values to lists
+            if tip_indices is None:
+                tip_indices = list(range(8))
+            if isinstance(volumes, int):
+                volumes = [volumes]* len(tip_indices)
+            if isinstance(well_offsets, int):
+                well_offsets = [well_offsets]*len(tip_indices)
+            if well_offsets is None:
+                well_offsets = [0] * len(tip_indices)
+
+
+            self.logger.info(
+                f"Mixing {volumes}µL in {labware} (wells: {well_offsets}, cycles={cycles})"
+            )
+
+            xml = make_mix_xml(
+                labware,
+                volumes,
+                liquid_class,
+                cycles,
+                well_offsets,
+                tip_indices
+            )
+
+            self.logger.debug(f"Mix XML: {xml[:200]}...")
+
+            # Pass XML string directly
+            self._execute_command(xml)
+
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            self.logger.info(f"✓ Mixed {volumes}µL in {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to mix: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to mix: {str(e)}", "VisionX", 1)
+
+    def empty_tips(
+            self,
+            labware: str,
+            liquid_class: str = "Empty Tip",
+            tip_indices: Optional[List[int]] = None,
+            well_offsets: Union[int, List[int]] = None,
+    ):
+        """Empty tips into a labware (adapted from xml output from scripts).
+
+        Args:
+            labware: Labware name
+            liquid_class: Liquid class name - default "Empty Tip"
+            well_offsets: List of well offset for each tip. If None, all into well 0
+            tip_indices: List of tip indices to use. If None, uses 8 tips
+        """
+
+        try:
+            from .xml_commands import make_empty_tips_xml
+
+            # Convert single values to lists
+            if tip_indices is None: # Use 8 Tips if tip_indices is None:
+                tip_indices = list(range(8)) 
+            if isinstance(well_offsets, int):
+                well_offsets = [well_offsets]
+            if well_offsets is None:
+                well_offsets = [0] * len(tip_indices)        
+
+            self.logger.info(
+                f"Emptying tips {tip_indices} into {labware} (wells: {well_offsets})"
+            )
+
+            #generate xml with input variables
+            xml = make_empty_tips_xml(
+                labware=labware,
+                liquid_class=liquid_class,
+                well_offsets=well_offsets,
+                tip_indices=tip_indices,
+            )
+
+            #log command
+            self.logger.debug(f"Empty Tips XML: {xml[:200]}...")
+
+            # Execute command
+            self._execute_command(xml)
+
+        # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            #log send of command
+            self.logger.info(f"✓ Emptied tips into {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to empty tips: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to empty tips: {str(e)}", "VisionX", 1)
+        
+    def reagent_distribution(
+        self,
+        labware_empty_tips: str,
+        volumes: int,
+        sample_count: int,
+        DiTi_type: str,
+        DiTi_waste: str,
+        labware_source: str,
+        labware_target: str,
+        selected_wells_source: Union[int, List[int]],
+        selected_wells_target: Union[int, List[int]],
+        liquid_class: str = DEFAULT_LIQUID_CLASS,
+        DynamicDiTiHandling: bool = False,
+        DynamicDiTiHandling_rule: str = "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;",
+        LiquidClass_EmptyTip: str = "Empty Tip",
+        max_tip_reuse: int = 4,
+        multi_dispense: int = 12,
+        sample_direction: Literal["ColumnWise", "RowWise"] = "ColumnWise",
+        number_replicates: int = 1,
+        replicate_direction: Literal["ColumnWise", "RowWise"] = "RowWise",
+        airgap_volume: int = DEFAULT_AIRGAP_VOLUME,
+        airgap_speed: int = DEFAULT_AIRGAP_SPEED, 
+        tips_per_well_source: int = 8,
+        well_offset_source: int = 0,
+        tips_per_well_target: int = 1,
+        well_offset_target: int = 0,
+        tip_indices: List[int] | None = None,
+    ):
+        """Smart Command to distribute reagent from the source labware to the target labware according to sample number.
+         It generates a temporary script (adapted from xml output from scripts).
+
+        Args:
+            labware_empty_tips: Labware where remaining liquid in tips is discarded.
+            volumes: Volume dispensed into each target well (µL).
+            sample_count: Number of target wells to dispense into.
+            DiTi_type: Identifier of the disposable tip type used by the LiHa.
+            DiTi_waste: Waste location where used tips are discarded.
+            labware_source: Source labware containing the reagent.
+            labware_target: Target labware receiving the reagent.
+            liquid_class: Liquid class used for aspiration/dispensing. Default Liquid Class.
+            selected_wells_source: Source well index/indices used for aspiration.
+            selected_wells_target: List of allowed target wells for dispensing.
+            DynamicDiTiHandling: Enable dynamic DiTi tip selection based on volume. Default False.
+            DynamicDiTiHandling_rule: Rule defining DiTi type selection based on volume. Default "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;".
+            LiquidClass_EmptyTip: Liquid class used when emptying tips. Default "Empty Tip".
+            max_tip_reuse: Maximum number of times a disposable tip can be reused. Default 4.
+            multi_dispense: Maximum number of dispenses per aspirate step. Default 12.
+            sample_direction: Direction of sample processing ("ColumnWise" or "RowWise"). Default "ColumnWise".
+            number_replicates: Number of replicate dispenses per sample. Default 1.
+            replicate_direction: Direction in which replicates are filled. Default "RowWise".
+            airgap_volume: Volume of air aspirated after liquid (µL). Default Airgap Volume.
+            airgap_speed: Speed used when aspirating the air gap. Default Airgap Speed.
+            tips_per_well_source: Number of tips allowed per source well. Default 8.
+            well_offset_source: Well offset applied to the source labware. Default 0.
+            tips_per_well_target: Number of tips allowed per target well. Default 1.
+            well_offset_target: Well offset applied to the target labware. Default 0.
+            tip_indices: LiHa tip indices to use (default: all available tips). Default is None, which uses all tips.
+            """
+
+        try:
+            from .xml_commands import make_reagent_distribution_xml        
+
+            self.logger.info(
+                f"Distributing reagent from {labware_source} to {labware_target} (sample number: {sample_count}, volume: {volumes}µL)"
+            )
+
+            #generate xml with input variables
+            xml = make_reagent_distribution_xml(
+                labware_empty_tips = labware_empty_tips,
+                volumes = volumes,
+                sample_count = sample_count,
+                DiTi_type = DiTi_type,
+                DiTi_waste = DiTi_waste,
+                labware_source = labware_source,
+                labware_target = labware_target,
+                liquid_class = liquid_class,
+                selected_wells_source = selected_wells_source,
+                selected_wells_target = selected_wells_target,
+                DynamicDiTiHandling = DynamicDiTiHandling,
+                DynamicDiTiHandling_rule = DynamicDiTiHandling_rule,
+                LiquidClass_EmptyTip = LiquidClass_EmptyTip,
+                max_tip_reuse = max_tip_reuse,
+                multi_dispense = multi_dispense,
+                sample_direction = sample_direction,
+                number_replicates = number_replicates,
+                replicate_direction = replicate_direction,
+                airgap_volume = airgap_volume,
+                airgap_speed = airgap_speed,
+                tips_per_well_source = tips_per_well_source,
+                well_offset_source = well_offset_source,
+                tips_per_well_target = tips_per_well_target,
+                well_offset_target = well_offset_target,
+                tip_indices = tip_indices
+                )
+
+            #log command
+            self.logger.debug(f"Reagent Distribution XML: {xml[:200]}...")
+
+            # Execute command
+            self._execute_command(xml)
+
+        # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            #log send of command
+            self.logger.info(f"✓ Distributed reagent from {labware_source} to {labware_target}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to distribute reagent: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to distribute reagent: {str(e)}", "VisionX", 1)
+        
+    def sample_transfer(
+        self,
+        labware_empty_tips: str,
+        volumes: int,
+        sample_count: int,
+        DiTi_type: str,
+        DiTi_waste: str,
+        labware_source: str,
+        labware_target: str,
+        selected_wells_source: Union[int, List[int]],
+        selected_wells_target: Union[int, List[int]],
+        liquid_class: str = DEFAULT_LIQUID_CLASS,
+        DynamicDiTiHandling: bool = False,
+        DynamicDiTiHandling_rule: str = "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;",
+        pooling: bool = False,
+        samples_per_pool: int = 1,
+        LiquidClass_EmptyTip: str = "Empty Tip",
+        max_tip_reuse: int = 4,
+        multi_dispense: int = 12,
+        sample_direction: Literal["ColumnWise", "RowWise"] = "ColumnWise",
+        number_replicates: int = 1,
+        replicate_direction: Literal["ColumnWise", "RowWise"] = "RowWise",
+        airgap_volume: int = DEFAULT_AIRGAP_VOLUME,
+        airgap_speed: int = DEFAULT_AIRGAP_SPEED,
+        tips_per_well_source: int = 8,
+        well_offset_source: int = 0,
+        tips_per_well_target: int = 1,
+        well_offset_target: int = 0,
+        tip_indices: List[int] | None = None,
+    ):
+        """Smart Command to transfer samples from the source labware to the target labware according to sample number.
+         It generates a temporary script (adapted from xml output from scripts).
+
+        Args:
+            labware_empty_tips: Labware where remaining liquid in tips is discarded.
+            volumes: Volume dispensed into each target well (µL).
+            sample_count: Number of target wells to dispense into.
+            DiTi_type: Identifier of the disposable tip type used by the LiHa.
+            DiTi_waste: Waste location where used tips are discarded.
+            labware_source: Source labware containing the reagent.
+            labware_target: Target labware receiving the reagent.
+            liquid_class: Liquid class used for aspiration/dispensing.
+            selected_wells_source: Source well index/indices used for aspiration.
+            selected_wells_target: List of allowed target wells for dispensing.
+            DynamicDiTiHandling: Enable dynamic DiTi tip selection based on volume. Default False.
+            DynamicDiTiHandling_rule: Rule defining DiTi type selection based on volume. Default "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;".
+            pooling: Whether to pool samples. Default False.
+            samples_per_pool: Number of samples per pool if pooling is enabled. Default 1.
+            LiquidClass_EmptyTip: Liquid class used when emptying tips. Default "Empty Tip".
+            max_tip_reuse: Maximum number of times a disposable tip can be reused. Default 4.
+            multi_dispense: Maximum number of dispenses per aspirate step. Default 12.
+            sample_direction: Direction of sample processing ("ColumnWise" or "RowWise"). Default "ColumnWise".
+            number_replicates: Number of replicate dispenses per sample. Default 1.
+            replicate_direction: Direction in which replicates are filled. Default "RowWise".
+            airgap_volume: Volume of air aspirated after liquid (µL). Default 10.
+            airgap_speed: Speed used when aspirating the air gap. Default 70.
+            tips_per_well_source: Number of tips allowed per source well. Default 8.
+            well_offset_source: Well offset applied to the source labware. Default 0.
+            tips_per_well_target: Number of tips allowed per target well. Default 1.
+            well_offset_target: Well offset applied to the target labware. Default 0.
+            tip_indices: LiHa tip indices to use (default: all available tips). Default is None, which uses all tips.
+            """
+
+        try:
+            from .xml_commands import make_sample_transfer_xml        
+
+            self.logger.info(
+                f"Transferring samples from {labware_source} to {labware_target} (sample number: {sample_count}, volume: {volumes}µL)"
+            )
+
+            #generate xml with input variables
+            xml = make_sample_transfer_xml(
+                labware_empty_tips = labware_empty_tips,
+                volumes = volumes,
+                sample_count = sample_count,
+                DiTi_type = DiTi_type,
+                DiTi_waste = DiTi_waste,
+                labware_source = labware_source,
+                labware_target = labware_target,
+                liquid_class = liquid_class,
+                selected_wells_source = selected_wells_source,
+                selected_wells_target = selected_wells_target,
+                DynamicDiTiHandling = DynamicDiTiHandling,
+                DynamicDiTiHandling_rule = DynamicDiTiHandling_rule,
+                pooling = pooling,
+                samples_per_pool = samples_per_pool,
+                LiquidClass_EmptyTip = LiquidClass_EmptyTip,
+                max_tip_reuse = max_tip_reuse,
+                multi_dispense = multi_dispense,
+                sample_direction = sample_direction,
+                number_replicates = number_replicates,
+                replicate_direction = replicate_direction,
+                airgap_volume = airgap_volume,
+                airgap_speed = airgap_speed,
+                tips_per_well_source = tips_per_well_source,
+                well_offset_source = well_offset_source,
+                tips_per_well_target = tips_per_well_target,
+                well_offset_target = well_offset_target,
+                tip_indices = tip_indices
+                )
+
+            #log command
+            self.logger.debug(f"Sample Transfer XML: {xml[:200]}...")
+
+            # Execute command
+            self._execute_command(xml)
+
+        # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            #log send of command
+            self.logger.info(f"✓ Transferred samples from {labware_source} to {labware_target}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to transfer samples: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to transfer samples: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # FCA (LiHa) MOVEMENT OPERATIONS
@@ -3487,6 +3942,238 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             raise TecanError(f"Failed to move MCA to safe position: {str(e)}", "VisionX", 1)
 
     # ========================================================================
+    # MCA (384-CHANNEL) OPERATIONS
+    # ========================================================================
+    
+    def mca384_move(
+            self,
+            movement_type: str,
+            movement_distance: int,
+            movement_speed: int = 100,
+            Z_offset: int = 0,
+            Z_position: str = "ZTravel",
+            adapter_plate: str = "Nothing mounted",
+            labware: str = "",
+            first_x_tip: int | str = "",
+            first_y_tip: int | str = "",
+            last_x_tip: int | str = "",
+            last_y_tip: int | str = "",
+            ):
+        """
+        Move MCA (384-channel arm) to specific position.
+
+        Args:
+            movement_type : str
+                The type of movement to perform. 
+                Options: moveXonly, moveYonly, moveZonly, LocalZTravel, GlobalZTravel
+            movement_distance : int
+                Distance to move (in mm).
+            movement_speed : int, default=100
+                Speed of the movement.
+            Z_offset: int, default 0
+                Z-offset from final Z-position.
+            Z_position: str, default ZTravel.
+                Z_position after movement.
+                Options: ZTravel, ZStart, ZDispense, ZMax, ZBottom
+            adapter_plate : str, default=Nothing mounted
+                Name of the adapter plate mounted on the MCA384 head.
+                Options: Nothing mounted, 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+            labware : str, default=""
+                Name of the labware plate to target. Needed for LocalZTravel and GlobalZTravel.
+            first_x_tip : int | str, default=""
+                X-coordinate of the first tip mounted. Needed for LocalZTravel and GlobalZTravel.
+            first_y_tip : int | str, default=""
+                Y-coordinate of the first tip mounted. Needed for LocalZTravel and GlobalZTravel.
+            last_x_tip : int | str, default=""
+                X-coordinate of the last tip mounted. Needed for LocalZTravel and GlobalZTravel.
+            last_y_tip : int | str, default=""
+                Y-coordinate of the last tip mounted. Needed for LocalZTravel and GlobalZTravel.
+        """
+        try:
+            from .xml_commands import make_mca384_move_xml
+            
+            self.logger.info(f"MCA moving in {movement_type}")
+            xml = make_mca384_move_xml(
+                movement_type = movement_type,
+                movement_speed = movement_speed,
+                movement_distance = movement_distance,
+                Z_offset = Z_offset,
+                Z_position = Z_position,
+                adapter_plate = adapter_plate,
+                labware = labware,
+                first_x_tip = first_x_tip,
+                first_y_tip = first_y_tip,
+                last_x_tip = last_x_tip,
+                last_y_tip = last_y_tip,
+            )
+            self._execute_command(xml)
+            
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+            
+            self.logger.info("✓ MCA moved.")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to move MCA: {e}")
+            raise TecanError(f"Failed to move MCA: {str(e)}", "VisionX", 1)
+
+    def mca384_get_headadapter(
+            self,
+            labware: str,
+            airgap: int = 0,
+        ):
+            """Get MCA headadapter.
+            
+            Args:
+                labware: Head adapter to get.
+                airgap: The volume for the air gap in microliters. Default is 0.
+            """
+            try:
+                from .xml_commands import make_mca384_get_headadapter_xml
+                
+                self.logger.info(f"MCA getting head adapter: {labware}")
+                xml = make_mca384_get_headadapter_xml(labware, airgap)
+                self._execute_command(xml)
+                
+                if self.simulation_mode:
+                    import time
+                    time.sleep(1.5)
+                
+                self.logger.info("✓ MCA head adapter mounted")
+                
+            except Exception as e:
+                self.logger.error(f"Failed to get MCA head adapter: {e}")
+                raise TecanError(f"Failed to get MCA head adapter: {str(e)}", "VisionX", 1)
+
+    def mca384_drop_headadapter(
+            self,
+            labware: str ="",
+            airgap: int = 0,
+        ):
+            """Drop MCA headadapter.
+            
+            Args:
+                labware: Optional head adapter to get, after current head adapter is dropped. Default is "".
+                airgap: The volume for the air gap in microliters. Default is 0.
+            """
+            try:
+                from .xml_commands import make_mca384_drop_headadapter_xml
+                
+                self.logger.info(
+                    f"MCA dropping head adapter."
+                    + (f" Picking up {labware} head adapter." if labware else "")
+                    )
+                xml = make_mca384_drop_headadapter_xml(labware, airgap)
+                self._execute_command(xml)
+                
+                if self.simulation_mode:
+                    import time
+                    time.sleep(1.5)
+                
+                self.logger.info(
+                    f"✓ MCA head adapter dropped"
+                    + (f" Picked up {labware} head adapter." if labware else "")
+                    )
+                
+            except Exception as e:
+                self.logger.error(f"Failed to drop MCA head adapter: {e}")
+                raise TecanError(f"Failed to drop MCA head adapter: {str(e)}", "VisionX", 1)        
+    
+    def mca384_get_tips(
+            self,
+            DiTis: str,
+            adapter_plate: str,
+            blowout_airgap: int = 0,
+            columns: int | None = None,
+            rows: int | None = None,
+            tip_row: int = 1,
+            tip_col: int = 1
+        ):
+        """MCA GetTips command.
+        
+        Args:
+            DiTis : str
+                Name of the DiTi type to use.
+            adapter_plate : str
+                Name of the adapter plate mounted on the MCA384 head.
+                Options: 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+            blowout_airgap : int, default=0
+                Airgap volume (in µL) to apply during tip blowout.
+            columns : int | None
+                Number of columns to pick up (partial tip pickup). 
+                Can be None if not limiting columns. Either `columns` or `rows` can be defined.
+            rows : int | None
+                Number of rows to pick up (partial tip pickup). 
+                Can be None if not limiting rows. Either `columns` or `rows` can be defined.
+            tip_row : int, default=1
+                Row index of the first tip to pick up.
+            tip_col : int, default=1
+                Column index of the first tip to pick up.
+        """
+
+        try:
+            from .xml_commands import make_mca384_get_tips_xml
+            
+            self.logger.info(f"MCA {adapter_plate} getting tips {DiTis}")
+            xml = make_mca384_get_tips_xml(
+                DiTis = DiTis,
+                adapter_plate = adapter_plate,
+                blowout_airgap = blowout_airgap,
+                columns = columns,
+                rows = rows,
+                tip_row = tip_row,
+                tip_col = tip_col
+            )
+            self._execute_command(xml)
+            
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+            
+            self.logger.info("✓ MCA picked up tips.")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to get tips with MCA: {e}")
+            raise TecanError(f"Failed to get tips with MCA: {str(e)}", "VisionX", 1)
+        
+    
+    def mca384_drop_tips(
+            self,
+            labware: str,
+            adapter_plate: str,
+        ):
+        """MCA DropTips command.
+        
+        Args:
+            labware : str
+                Name of the waste.
+            adapter_plate : str
+                Name of the adapter plate mounted on the MCA384 head.
+                Options: 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+        """
+
+        try:
+            from .xml_commands import make_mca384_drop_tips_xml
+            
+            self.logger.info(f"MCA {adapter_plate} dropping tips to {labware}")
+            xml = make_mca384_drop_tips_xml(
+                labware = labware,
+                adapter_plate = adapter_plate,
+            )
+            self._execute_command(xml)
+            
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+            
+            self.logger.info("✓ MCA dropped tips.")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to drop tips with MCA: {e}")
+            raise TecanError(f"Failed to drop tips with MCA: {str(e)}", "VisionX", 1)
+
+    # ========================================================================
     # RGA (GRIPPER) OPERATIONS
     # ========================================================================
 
@@ -3663,6 +4350,72 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
         except Exception as e:
             self.logger.error(f"Failed to drop fingers: {e}")
             raise TecanError(f"Failed to drop fingers: {str(e)}", "VisionX", 1)
+        
+    def fca_get_fingers(self, gripper_fingers: str):
+        """Get gripper fingers (via xml execute command).
+        
+        Args:
+            gripper_fingers: Gripper fingers to get
+        """
+        try:
+            from .xml_commands import make_fca_get_fingers_xml
+
+            #generate xml with input variables
+            xml = make_fca_get_fingers_xml(
+                gripper_fingers = gripper_fingers
+            )
+
+            # log command
+            self.logger.debug(f"FCA get fingers XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Got fingers: {gripper_fingers}")
+            
+        except ImportError:
+            raise NotImplementedError("GetFingers not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to get fingers: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to get fingers: {str(e)}", "VisionX", 1)
+        
+    def fca_drop_fingers(self, gripper_fingers: str = None):
+        """Drop gripper fingers (via xml execute command).
+        
+        Args:
+            gripper_fingers: Gripper finger position to drop to. If None, uses BackToSource position.
+        """
+        try:
+            from .xml_commands import make_fca_drop_fingers_xml
+
+            #generate xml with input variables
+            xml = make_fca_drop_fingers_xml(
+                gripper_fingers = gripper_fingers
+            )
+
+            # log command
+            self.logger.debug(f"FCA drop fingers XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Dropped fingers: {gripper_fingers}")
+            
+        except ImportError:
+            raise NotImplementedError("DropFingers not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to drop fingers: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to drop fingers: {str(e)}", "VisionX", 1)   
 
     # ========================================================================
     # GENERIC COMMAND (like C# GenericCommand)

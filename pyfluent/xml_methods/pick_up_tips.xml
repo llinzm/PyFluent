@@ -1,0 +1,59 @@
+<ScriptGroup>
+  <Objects>
+    <Object Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaPickUpScriptCommandDataV1">
+      <LihaPickUpScriptCommandDataV1>
+        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandUsingWellSelectionBaseDataV1">
+          <LihaScriptCommandUsingWellSelectionBaseDataV1>
+            <SerializedWellIndexes>{serialized_well_indexes}</SerializedWellIndexes>
+            <SelectedWellsString>{selected_wells}</SelectedWellsString>
+            <WellOffset>0</WellOffset>
+            <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LiHaScriptCommandUsingTipSelectionBaseDataV1">
+              <LiHaScriptCommandUsingTipSelectionBaseDataV1>
+                <SerializedTipsIndexes></SerializedTipsIndexes>
+                <SelectedTipsIndexes>
+{tips_xml}
+                </SelectedTipsIndexes>
+                <TipMask></TipMask>
+                <TipOffset>0</TipOffset>
+                <TipSpacing>9</TipSpacing>
+                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandDataV1">
+                  <LihaScriptCommandDataV1>
+                    <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV2">
+                      <ScriptCommandCommonDataV2>
+                        <LabwareName>{labware_name}</LabwareName>
+                        <LiquidClassVariablesNames />
+                        <LiquidClassVariablesValues />
+                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
+                          <DeviceAliasStatementBaseDataV1>
+                            <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
+                              <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
+                            </Alias>
+                            <ID><AvailableID></AvailableID></ID>
+                            <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
+                              <ScriptStatementBaseDataV1>
+                                <IsBreakpoint>False</IsBreakpoint>
+                                <IsDisabledForExecution>False</IsDisabledForExecution>
+                                <GroupLineNumber>0</GroupLineNumber>
+                                <LineNumber>1</LineNumber>
+                              </ScriptStatementBaseDataV1>
+                            </Data>
+                          </DeviceAliasStatementBaseDataV1>
+                        </Data>
+                      </ScriptCommandCommonDataV2>
+                    </Data>
+                  </LihaScriptCommandDataV1>
+                </Data>
+              </LiHaScriptCommandUsingTipSelectionBaseDataV1>
+            </Data>
+          </LihaScriptCommandUsingWellSelectionBaseDataV1>
+        </Data>
+        <AirgapVolume>{airgap_volume}</AirgapVolume>
+        <AirgapSpeed>{airgap_speed}</AirgapSpeed>
+      </LihaPickUpScriptCommandDataV1>
+    </Object>
+  </Objects>
+  <Name></Name>
+  <IsBreakpoint>False</IsBreakpoint>
+  <IsDisabledForExecution>False</IsDisabledForExecution>
+  <LineNumber>0</LineNumber>
+</ScriptGroup>

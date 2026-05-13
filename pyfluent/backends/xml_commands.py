@@ -3,7 +3,8 @@ XML command generators for Tecan Fluent API.
 These generate the exact XML structures that work with the Tecan VisionX API.
 """
 
-from typing import List, Optional, Union
+from typing import List, Optional, Union, Literal
+from pathlib import Path
 
 # Device aliases
 FCA_DEVICE_ALIAS = "Instrument=1/Device=LIHA:1"
@@ -36,58 +37,22 @@ def make_get_tips_xml(
         for i in tip_indices
     ])
     
-    return f'''<ScriptGroup>
-    <Objects>
-        <Object Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaGetTipsScriptCommandDataV3">
-            <LihaGetTipsScriptCommandDataV3>
-                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LiHaScriptCommandUsingTipSelectionBaseDataV1">
-                    <LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                        <SerializedTipsIndexes></SerializedTipsIndexes>
-                        <SelectedTipsIndexes>
-{tips_xml}
-                        </SelectedTipsIndexes>
-                        <TipMask></TipMask>
-                        <TipOffset>0</TipOffset>
-                        <TipSpacing>9</TipSpacing>
-                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandDataV1">
-                            <LihaScriptCommandDataV1>
-                                <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV1">
-                                    <ScriptCommandCommonDataV1>
-                                        <LabwareName></LabwareName>
-                                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
-                                            <DeviceAliasStatementBaseDataV1>
-                                                <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
-                                                    <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
-                                                </Alias>
-                                                <ID><AvailableID></AvailableID></ID>
-                                                <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
-                                                    <ScriptStatementBaseDataV1>
-                                                        <IsBreakpoint>False</IsBreakpoint>
-                                                        <IsDisabledForExecution>False</IsDisabledForExecution>
-                                                        <GroupLineNumber>0</GroupLineNumber>
-                                                        <LineNumber>1</LineNumber>
-                                                    </ScriptStatementBaseDataV1>
-                                                </Data>
-                                            </DeviceAliasStatementBaseDataV1>
-                                        </Data>
-                                    </ScriptCommandCommonDataV1>
-                                </Data>
-                            </LihaScriptCommandDataV1>
-                        </Data>
-                    </LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                </Data>
-                <AirgapVolume>{airgap_volume}</AirgapVolume>
-                <AirgapSpeed>{airgap_speed}</AirgapSpeed>
-                <DitiType><AvailableID>{diti_type}</AvailableID></DitiType>
-                <UseNextPosition>True</UseNextPosition>
-            </LihaGetTipsScriptCommandDataV3>
-        </Object>
-    </Objects>
-    <Name></Name>
-    <IsBreakpoint>False</IsBreakpoint>
-    <IsDisabledForExecution>False</IsDisabledForExecution>
-    <LineNumber>0</LineNumber>
-</ScriptGroup>'''
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "get_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        tips_xml = tips_xml,
+        airgap_volume = airgap_volume,
+        airgap_speed = airgap_speed,
+        diti_type = diti_type
+        )
+
+    return xml_filled
 
 
 def make_aspirate_xml(
@@ -148,84 +113,24 @@ def make_aspirate_xml(
         for i in tip_indices
     ])
     
-    return f'''<ScriptGroup>
-    <Objects>
-        <Object Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaAspirateScriptCommandDataV5">
-            <LihaAspirateScriptCommandDataV5>
-                <IsSwitchContainerSourceEnabled>False</IsSwitchContainerSourceEnabled>
-                <OffsetX>0</OffsetX>
-                <OffsetY>0</OffsetY>
-                <Data Type="Tecan.Core.Instrument.Devices.Scripting.Data.LihaPipettingWithVolumesScriptCommandDataV7">
-                    <LihaPipettingWithVolumesScriptCommandDataV7>
-                        <Volumes>
-{volumes_xml}
-                        </Volumes>
-                        <FlowRates />
-                        <IsLiquidClassNameByExpressionEnabled>False</IsLiquidClassNameByExpressionEnabled>
-                        <LiquidClassSelectionMode>
-                            <LiquidClassSelectionMode>SingleByName</LiquidClassSelectionMode>
-                        </LiquidClassSelectionMode>
-                        <LiquidClassNameBySelection>{liquid_class}</LiquidClassNameBySelection>
-                        <LiquidClassNameByExpression></LiquidClassNameByExpression>
-                        <LiquidClassNames />
-                        <Compartment>1</Compartment>
-                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandUsingWellSelectionBaseDataV1">
-                            <LihaScriptCommandUsingWellSelectionBaseDataV1>
-                                <SerializedWellIndexes>{serialized_wells}</SerializedWellIndexes>
-                                <SelectedWellsString>{selected_wells}</SelectedWellsString>
-                                <WellOffset>{well_offsets[0]}</WellOffset>
-                                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LiHaScriptCommandUsingTipSelectionBaseDataV1">
-                                    <LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                                        <SerializedTipsIndexes></SerializedTipsIndexes>
-                                        <SelectedTipsIndexes>
-{tips_xml}
-                                        </SelectedTipsIndexes>
-                                        <TipMask></TipMask>
-                                        <TipOffset>0</TipOffset>
-                                        <TipSpacing>0</TipSpacing>
-                                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandDataV1">
-                                            <LihaScriptCommandDataV1>
-                                                <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV2">
-                                                    <ScriptCommandCommonDataV2>
-                                                        <LabwareName>{labware}</LabwareName>
-                                                        <LiquidClassVariablesNames />
-                                                        <LiquidClassVariablesValues />
-                                                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
-                                                            <DeviceAliasStatementBaseDataV1>
-                                                                <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
-                                                                    <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
-                                                                </Alias>
-                                                                <ID>
-                                                                    <AvailableID></AvailableID>
-                                                                </ID>
-                                                                <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
-                                                                    <ScriptStatementBaseDataV1>
-                                                                        <IsBreakpoint>False</IsBreakpoint>
-                                                                        <IsDisabledForExecution>False</IsDisabledForExecution>
-                                                                        <GroupLineNumber>0</GroupLineNumber>
-                                                                        <LineNumber>2</LineNumber>
-                                                                    </ScriptStatementBaseDataV1>
-                                                                </Data>
-                                                            </DeviceAliasStatementBaseDataV1>
-                                                        </Data>
-                                                    </ScriptCommandCommonDataV2>
-                                                </Data>
-                                            </LihaScriptCommandDataV1>
-                                        </Data>
-                                    </LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                                </Data>
-                            </LihaScriptCommandUsingWellSelectionBaseDataV1>
-                        </Data>
-                    </LihaPipettingWithVolumesScriptCommandDataV7>
-                </Data>
-            </LihaAspirateScriptCommandDataV5>
-        </Object>
-    </Objects>
-    <Name></Name>
-    <IsBreakpoint>False</IsBreakpoint>
-    <IsDisabledForExecution>False</IsDisabledForExecution>
-    <LineNumber>0</LineNumber>
-</ScriptGroup>'''
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "aspirate.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        volumes_xml = volumes_xml,
+        liquid_class = liquid_class,
+        serialized_wells = serialized_wells,
+        selected_wells = selected_wells,
+        tips_xml = tips_xml,
+        labware = labware
+        )
+
+    return xml_filled
 
 
 def make_dispense_xml(
@@ -282,85 +187,24 @@ def make_dispense_xml(
         for i in tip_indices
     ])
     
-    return f'''<ScriptGroup>
-    <Objects>
-        <Object Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaDispenseScriptCommandDataV6">
-            <LihaDispenseScriptCommandDataV6>
-                <OffsetX>0</OffsetX>
-                <OffsetY>0</OffsetY>
-                <SkipZOnlyMoveToPipettingPosition>False</SkipZOnlyMoveToPipettingPosition>
-                <DispenseDelays />
-                <Data Type="Tecan.Core.Instrument.Devices.Scripting.Data.LihaPipettingWithVolumesScriptCommandDataV7">
-                    <LihaPipettingWithVolumesScriptCommandDataV7>
-                        <Volumes>
-{volumes_xml}
-                        </Volumes>
-                        <FlowRates />
-                        <IsLiquidClassNameByExpressionEnabled>False</IsLiquidClassNameByExpressionEnabled>
-                        <LiquidClassSelectionMode>
-                            <LiquidClassSelectionMode>SingleByName</LiquidClassSelectionMode>
-                        </LiquidClassSelectionMode>
-                        <LiquidClassNameBySelection>{liquid_class}</LiquidClassNameBySelection>
-                        <LiquidClassNameByExpression></LiquidClassNameByExpression>
-                        <LiquidClassNames />
-                        <Compartment>1</Compartment>
-                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandUsingWellSelectionBaseDataV1">
-                            <LihaScriptCommandUsingWellSelectionBaseDataV1>
-                                <SerializedWellIndexes>{serialized_wells}</SerializedWellIndexes>
-                                <SelectedWellsString>{selected_wells}</SelectedWellsString>
-                                <WellOffset>{well_offsets[0]}</WellOffset>
-                                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LiHaScriptCommandUsingTipSelectionBaseDataV1">
-                                    <LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                                        <SerializedTipsIndexes></SerializedTipsIndexes>
-                                        <SelectedTipsIndexes>
-{tips_xml}
-                                        </SelectedTipsIndexes>
-                                        <TipMask></TipMask>
-                                        <TipOffset>0</TipOffset>
-                                        <TipSpacing>0</TipSpacing>
-                                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandDataV1">
-                                            <LihaScriptCommandDataV1>
-                                                <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV2">
-                                                    <ScriptCommandCommonDataV2>
-                                                        <LabwareName>{labware}</LabwareName>
-                                                        <LiquidClassVariablesNames />
-                                                        <LiquidClassVariablesValues />
-                                                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
-                                                            <DeviceAliasStatementBaseDataV1>
-                                                                <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
-                                                                    <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
-                                                                </Alias>
-                                                                <ID>
-                                                                    <AvailableID></AvailableID>
-                                                                </ID>
-                                                                <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
-                                                                    <ScriptStatementBaseDataV1>
-                                                                        <IsBreakpoint>False</IsBreakpoint>
-                                                                        <IsDisabledForExecution>False</IsDisabledForExecution>
-                                                                        <GroupLineNumber>0</GroupLineNumber>
-                                                                        <LineNumber>3</LineNumber>
-                                                                    </ScriptStatementBaseDataV1>
-                                                                </Data>
-                                                            </DeviceAliasStatementBaseDataV1>
-                                                        </Data>
-                                                    </ScriptCommandCommonDataV2>
-                                                </Data>
-                                            </LihaScriptCommandDataV1>
-                                        </Data>
-                                    </LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                                </Data>
-                            </LihaScriptCommandUsingWellSelectionBaseDataV1>
-                        </Data>
-                    </LihaPipettingWithVolumesScriptCommandDataV7>
-                </Data>
-            </LihaDispenseScriptCommandDataV6>
-        </Object>
-    </Objects>
-    <Name></Name>
-    <IsBreakpoint>False</IsBreakpoint>
-    <IsDisabledForExecution>False</IsDisabledForExecution>
-    <LineNumber>0</LineNumber>
-</ScriptGroup>'''
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "dispense.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        volumes_xml = volumes_xml,
+        liquid_class = liquid_class,
+        serialized_wells = serialized_wells,
+        selected_wells = selected_wells,
+        tips_xml = tips_xml,
+        labware = labware
+        )
+
+    return xml_filled
 
 
 def make_drop_tips_xml(
@@ -384,55 +228,650 @@ def make_drop_tips_xml(
         for i in tip_indices
     ])
     
-    return f'''<ScriptGroup>
-    <Objects>
-        <Object Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaDropTipsScriptCommandDataV1">
-            <LihaDropTipsScriptCommandDataV1>
-                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LiHaScriptCommandUsingTipSelectionBaseDataV1">
-                    <LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                        <SerializedTipsIndexes></SerializedTipsIndexes>
-                        <SelectedTipsIndexes>
-{tips_xml}
-                        </SelectedTipsIndexes>
-                        <TipMask></TipMask>
-                        <TipOffset>0</TipOffset>
-                        <TipSpacing>9</TipSpacing>
-                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandDataV1">
-                            <LihaScriptCommandDataV1>
-                                <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV1">
-                                    <ScriptCommandCommonDataV1>
-                                        <LabwareName>{labware}</LabwareName>
-                                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
-                                            <DeviceAliasStatementBaseDataV1>
-                                                <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
-                                                    <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
-                                                </Alias>
-                                                <ID><AvailableID></AvailableID></ID>
-                                                <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
-                                                    <ScriptStatementBaseDataV1>
-                                                        <IsBreakpoint>False</IsBreakpoint>
-                                                        <IsDisabledForExecution>False</IsDisabledForExecution>
-                                                        <GroupLineNumber>0</GroupLineNumber>
-                                                        <LineNumber>4</LineNumber>
-                                                    </ScriptStatementBaseDataV1>
-                                                </Data>
-                                            </DeviceAliasStatementBaseDataV1>
-                                        </Data>
-                                    </ScriptCommandCommonDataV1>
-                                </Data>
-                            </LihaScriptCommandDataV1>
-                        </Data>
-                    </LiHaScriptCommandUsingTipSelectionBaseDataV1>
-                </Data>
-            </LihaDropTipsScriptCommandDataV1>
-        </Object>
-    </Objects>
-    <Name></Name>
-    <IsBreakpoint>False</IsBreakpoint>
-    <IsDisabledForExecution>False</IsDisabledForExecution>
-    <LineNumber>0</LineNumber>
-</ScriptGroup>'''
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "drop_tips.xml"
 
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        tips_xml = tips_xml,
+        labware = labware
+        )
+
+    return xml_filled
+
+def make_mix_xml(
+    labware: str,
+    volumes: List[int],
+    liquid_class: str,
+    cycles: int = 1,
+    well_offsets: Optional[List[int]] = None,
+    tip_indices: Optional[List[int]] = None
+) -> str:
+    """Generate Mix XML command (V4 format).
+
+    Args:
+        labware: Labware name
+        volumes: List of volumes for each tip (µL)
+        liquid_class: Liquid class name
+        cycles: Number of mix cycles
+        well_offsets: List of well offsets for each tip. If None, all in well 0.
+        tip_indices: List of tip indices to use. If None, uses all 8 tips.
+
+    Returns:
+        XML string for Mix command
+    """
+    # Convert single values to lists
+    if tip_indices is None:
+        tip_indices = list(range(8))
+    if well_offsets is None:
+        well_offsets = [0] * len(tip_indices)
+
+    # Volumes XML
+    volumes_xml = '\n'.join([
+        f'                            <Object Type="System.String"><string>{v}</string></Object>'
+        for v in volumes
+    ])
+
+    # Serialized well indexes
+    serialized_wells = ';'.join([str(wo) for wo in well_offsets]) + ';'
+
+    # Selected wells string
+    if len(set(well_offsets)) == 1:
+        # All same well - calculate proper well name
+        offset = well_offsets[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        well_name = f"{row_letter}{col+1}"
+        selected_wells = f"{len(volumes)} * {well_name}"
+    else:
+        # Multiple different wells - Tecan uses column-major ordering
+        well_names = []
+        for offset in well_offsets:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells = ";".join(well_names)
+
+    # Tip indices XML
+    tips_xml = '\n'.join([
+        f'                                            <Object Type="System.Int32"><int>{i}</int></Object>'
+        for i in tip_indices
+    ])
+
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mix.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        cycles = cycles, 
+        liquid_class = liquid_class,
+        volumes_xml = volumes_xml, 
+        serialized_wells = serialized_wells, 
+        selected_wells = selected_wells, 
+        tips_xml = tips_xml,
+        labware = labware
+        )
+
+    return xml_filled
+
+def make_empty_tips_xml(
+    labware: str,
+    liquid_class: str = "Empty Tip",
+    well_offsets: Optional[List[int]] = None,
+    tip_indices: Optional[List[int]] = None,
+) -> str:
+    """Generate Empty Tip XML command (V4 format).
+    
+    Args:
+    labware: Labware name
+    liquid_class: Liquid class name - default "Empty Tip"
+    well_offsets: List of well offset for each tip. If None, all into well 0
+    tip_indices: List of tip indices to use. If None, uses 8 tips
+
+    
+    """
+    # Define default values for tip_indices and well_offsets
+    if tip_indices is None:
+        tip_indices = list(range(8))
+    if well_offsets is None:
+        well_offsets = [0] * len(tip_indices)
+
+    # define string with wells
+    serialized_wells = ";".join(str(wo) for wo in well_offsets) + ";"
+
+    # Selected wells string
+    if len(set(well_offsets)) == 1:
+        # All same well - calculate proper well name
+        offset = well_offsets[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        well_name = f"{row_letter}{col+1}"
+        selected_wells = f"{len(tip_indices)} * {well_name}"
+    else:
+        # Multiple different wells - Tecan uses column-major ordering
+        well_names = []
+        for offset in well_offsets:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells = ";".join(well_names)
+
+    # Tip indices XML
+    tips_xml = "\n".join(
+        f'                                            <Object Type="System.Int32"><int>{i}</int></Object>'
+        for i in tip_indices
+    )
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "empty_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        serialized_wells = serialized_wells, 
+        selected_wells_string = selected_wells, 
+        tips_xml = tips_xml,
+        labware = labware,
+        liquid_class = liquid_class,
+        )
+
+    return xml_filled
+
+def make_pick_up_tips_xml(
+    labware: str,
+    well_offsets: Optional[List[int]] = None,
+    tip_indices: Optional[List[int]] = None,
+    airgap_volume: int = 10,
+    airgap_speed: int = 70,
+) -> str:
+    """Generate make_pick_up_tips XML command (V5 format).
+    
+    Args:
+        labware: Labware name
+        well_offsets: List of well offsets for each tip. If None, the first 8 tips will be used.
+        tip_indices: List of tip indices to use. If None, uses all tips.
+        airgap_volume: Air gap volume in µL, uses 10 by default.
+        airgap_speed: Air gap speed, uses 70 by default.
+    
+    Returns:
+        XML string for pick_up_tips_direct
+    """
+    if tip_indices is None:
+        tip_indices = list(range(8)) # use 8 tips by default
+    if well_offsets is None:
+        well_offsets = list(range(8)) # use tips starting from A1
+    
+    # Serialized well indexes (semicolon-separated)
+    serialized_wells = ';'.join([str(wo) for wo in well_offsets]) + ';'
+    
+    # Selected wells string
+    # Multiple different wells - Tecan uses column-major ordering
+    well_names = []
+    for offset in well_offsets:
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)
+        well_names.append(f"{row_letter}{col+1}")
+    selected_wells = ";".join(well_names)
+    
+    # Tip indices
+    tips_xml = '\n'.join([
+        f'                                            <Object Type="System.Int32"><int>{i}</int></Object>'
+        for i in tip_indices
+    ])
+    
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "pick_up_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        serialized_well_indexes = serialized_wells,
+        selected_wells = selected_wells,
+        tips_xml = tips_xml,
+        labware_name = labware,
+        airgap_volume = airgap_volume,
+        airgap_speed = airgap_speed
+        )
+
+    return xml_filled
+
+def make_set_tips_back_xml(
+    labware: str,
+    well_offsets: Optional[List[int]] = None,
+    tip_indices: Optional[List[int]] = None,
+) -> str:
+    """Generate make_set_tips_back XML command (V5 format).
+    
+    Args:
+        labware: Labware name
+        well_offsets: List of well offsets for each tip. If None, uses the first 8 tips by default.
+        tip_indices: List of tip indices to use. If None, uses all 8 tips.
+    
+    Returns:
+        XML string for Set Tips Back command
+    """
+    if tip_indices is None:
+        tip_indices = list(range(8)) # use 8 tips by default
+    if well_offsets is None:
+        well_offsets = list(range(8)) # use tips starting from A1
+    
+    # Serialized well indexes (semicolon-separated)
+    serialized_wells = ';'.join([str(wo) for wo in well_offsets]) + ';'
+    
+    # Selected wells string
+    # Multiple different wells - Tecan uses column-major ordering
+    well_names = []
+    for offset in well_offsets:
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)
+        well_names.append(f"{row_letter}{col+1}")
+    selected_wells = ";".join(well_names)
+    
+    # Tip indices
+    tips_xml = '\n'.join([
+        f'                          <Object Type="System.Int32"><int>{i}</int></Object>'
+        for i in tip_indices
+    ])
+    
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "set_tips_back.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        serialized_well_indexes = serialized_wells,
+        selected_wells = selected_wells,
+        tips_xml = tips_xml,
+        labware_name = labware
+        )
+
+    return xml_filled
+
+def make_reagent_distribution_xml(
+    labware_empty_tips: str,
+    volumes: int,
+    sample_count: int,
+    DiTi_type: str,
+    DiTi_waste: str,
+    labware_source: str,
+    labware_target: str,
+    liquid_class: str,
+    selected_wells_source: Union[int, List[int]],
+    selected_wells_target: Union[int, List[int]],
+    DynamicDiTiHandling: bool = False,
+    DynamicDiTiHandling_rule: str = "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;",
+    LiquidClass_EmptyTip: str = "Empty Tip",
+    max_tip_reuse: int = 4,
+    multi_dispense: int = 12,
+    sample_direction: Literal["ColumnWise", "RowWise"] = "ColumnWise",
+    number_replicates: int = 1,
+    replicate_direction: Literal["ColumnWise", "RowWise"] = "RowWise",
+    airgap_volume: int = 10,
+    airgap_speed: int = 70,
+    tips_per_well_source: int = 8,
+    well_offset_source: int = 0,
+    tips_per_well_target: int = 1,
+    well_offset_target: int = 0,
+    tip_indices: List[int] | None = None,
+) -> str:
+    """Generate Reagent Distribution XML command.
+
+    Args:
+        labware_empty_tips: Labware where remaining liquid in tips is discarded.
+        volumes: Volume dispensed into each target well (µL).
+        sample_count: Number of target wells to dispense into.
+        DiTi_type: Identifier of the disposable tip type used by the LiHa.
+        DiTi_waste: Waste location where used tips are discarded.
+        labware_source: Source labware containing the reagent.
+        labware_target: Target labware receiving the reagent.
+        liquid_class: Liquid class used for aspiration/dispensing.
+        selected_wells_source: Source well index/indices used for aspiration.
+        selected_wells_target: List of allowed target wells for dispensing.
+        DynamicDiTiHandling: Enable dynamic DiTi tip selection based on volume. Default False.
+        DynamicDiTiHandling_rule: Rule defining DiTi type selection based on volume. Default "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;".
+        LiquidClass_EmptyTip: Liquid class used when emptying tips. Default "Empty Tip".
+        max_tip_reuse: Maximum number of times a disposable tip can be reused. Default 4.
+        multi_dispense: Maximum number of dispenses per aspirate step. Default 12.
+        sample_direction: Direction of sample processing ("ColumnWise" or "RowWise"). Default "ColumnWise".
+        number_replicates: Number of replicate dispenses per sample. Default 1.
+        replicate_direction: Direction in which replicates are filled. Default "RowWise".
+        airgap_volume: Volume of air aspirated after liquid (µL). Default 10.
+        airgap_speed: Speed used when aspirating the air gap. Default 70.
+        tips_per_well_source: Number of tips allowed per source well. Default 8.
+        well_offset_source: Well offset applied to the source labware. Default 0.
+        tips_per_well_target: Number of tips allowed per target well. Default 1.
+        well_offset_target: Well offset applied to the target labware. Default 0.
+        tip_indices: LiHa tip indices to use (default: all available tips). Default is None, which uses all tips.
+    
+    Returns:
+        XML string for Reagent Distribution command
+    """
+    # define tip indices if not provided
+    if tip_indices is None:
+        tip_indices = list(range(8))  # Default to all 8 tips for an 8-channel LiHa
+
+    selected_tips_indexes = "\n".join([f"""             <Object Type="System.Int32"><int>{i}</int></Object>""" for i in tip_indices])
+
+    # transform selected_wells to list if they are provided as single integers
+    if isinstance(selected_wells_source, int):
+        selected_wells_source = [selected_wells_source]
+    if isinstance(selected_wells_target, int):
+        selected_wells_target = [selected_wells_target]
+
+    #define well_indexes and strings for source and target: 
+    selected_well_indexes_source = "\n".join([f"                    <int>{i}</int>" for i in selected_wells_source])
+    selected_well_indexes_target = "\n".join([f"                    <int>{i}</int>" for i in selected_wells_target])
+    
+    # Selected wells strings for 96 well plates
+    if len(selected_wells_source) == 1:
+        # All same well - calculate proper well name
+        offset = selected_wells_source[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        selected_wells_string_source = f"{row_letter}{col+1}"
+    else:
+        # Multiple different wells - Tecan uses column-major ordering
+        well_names = []
+        for offset in selected_wells_source:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells_string_source = ";".join(well_names)
+
+    if len(selected_wells_target) == 1:
+        offset = selected_wells_target[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        selected_wells_string_target = f"{row_letter}{col+1}"
+    else:
+        well_names = []
+        for offset in selected_wells_target:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells_string_target = ";".join(well_names)    
+    
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "reagent_distribution.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        DynamicDiTiHandling = DynamicDiTiHandling,
+        DynamicDiTiHandling_rule = DynamicDiTiHandling_rule,
+        labware_empty_tips = labware_empty_tips,
+        LiquidClass_EmptyTip = LiquidClass_EmptyTip,
+        volumes = volumes,
+        max_tip_reuse = max_tip_reuse,
+        multi_dispense = multi_dispense,
+        sample_count = sample_count,
+        sample_direction = sample_direction,
+        number_replicates = number_replicates,
+        replicate_direction = replicate_direction,
+        DiTi_type = DiTi_type,
+        DiTi_waste = DiTi_waste,
+        airgap_volume = airgap_volume,
+        airgap_speed = airgap_speed,
+        labware_source = labware_source,
+        tips_per_well_source = tips_per_well_source,
+        selected_well_indexes_source = selected_well_indexes_source,
+        selected_wells_string_source = selected_wells_string_source,
+        well_offset_source = well_offset_source,
+        labware_target = labware_target,
+        tips_per_well_target = tips_per_well_target,
+        selected_well_indexes_target = selected_well_indexes_target,
+        selected_wells_string_target = selected_wells_string_target,
+        well_offset_target = well_offset_target,
+        liquid_class = liquid_class,
+        selected_tips_indexes = selected_tips_indexes,
+        )
+
+    return xml_filled
+
+def make_sample_transfer_xml(
+    labware_empty_tips: str,
+    volumes: int,
+    sample_count: int,
+    DiTi_type: str,
+    DiTi_waste: str,
+    labware_source: str,
+    labware_target: str,
+    liquid_class: str,
+    selected_wells_source: Union[int, List[int]],
+    selected_wells_target: Union[int, List[int]],
+    DynamicDiTiHandling: bool = False,
+    DynamicDiTiHandling_rule: str = "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;",
+    pooling: bool = False,
+    samples_per_pool: int = 1,
+    LiquidClass_EmptyTip: str = "Empty Tip",
+    max_tip_reuse: int = 4,
+    multi_dispense: int = 12,
+    sample_direction: Literal["ColumnWise", "RowWise"] = "ColumnWise",
+    number_replicates: int = 1,
+    replicate_direction: Literal["ColumnWise", "RowWise"] = "RowWise",
+    airgap_volume: int = 10,
+    airgap_speed: int = 70,
+    tips_per_well_source: int = 8,
+    well_offset_source: int = 0,
+    tips_per_well_target: int = 1,
+    well_offset_target: int = 0,
+    tip_indices: List[int] | None = None,
+) -> str:
+    """Generate Sample Transfer XML command.
+
+    Args:
+        labware_empty_tips: Labware where remaining liquid in tips is discarded.
+        volumes: Volume dispensed into each target well (µL).
+        sample_count: Number of target wells to dispense into.
+        DiTi_type: Identifier of the disposable tip type used by the LiHa.
+        DiTi_waste: Waste location where used tips are discarded.
+        labware_source: Source labware containing the reagent.
+        labware_target: Target labware receiving the reagent.
+        liquid_class: Liquid class used for aspiration/dispensing.
+        selected_wells_source: Source well index/indices used for aspiration.
+        selected_wells_target: List of allowed target wells for dispensing.
+        DynamicDiTiHandling: Enable dynamic DiTi tip selection based on volume. Default False.
+        DynamicDiTiHandling_rule: Rule defining DiTi type selection based on volume. Default "20:FCA DiTi 50µl Filtered;80:FCA DiTi 200µl;".
+        pooling: Whether to pool samples. Default False.
+        samples_per_pool: Number of samples per pool if pooling is enabled. Default 1.
+        LiquidClass_EmptyTip: Liquid class used when emptying tips. Default "Empty Tip".
+        max_tip_reuse: Maximum number of times a disposable tip can be reused. Default 4.
+        multi_dispense: Maximum number of dispenses per aspirate step. Default 12.
+        sample_direction: Direction of sample processing ("ColumnWise" or "RowWise"). Default "ColumnWise".
+        number_replicates: Number of replicate dispenses per sample. Default 1.
+        replicate_direction: Direction in which replicates are filled. Default "RowWise".
+        airgap_volume: Volume of air aspirated after liquid (µL). Default 10.
+        airgap_speed: Speed used when aspirating the air gap. Default 70.
+        tips_per_well_source: Number of tips allowed per source well. Default 8.
+        well_offset_source: Well offset applied to the source labware. Default 0.
+        tips_per_well_target: Number of tips allowed per target well. Default 1.
+        well_offset_target: Well offset applied to the target labware. Default 0.
+        tip_indices: LiHa tip indices to use (default: all available tips). Default is None, which uses all tips.
+    
+    Returns:
+        XML string for Sample Transfer command
+    """
+    # define tip indices if not provided
+    if tip_indices is None:
+        tip_indices = list(range(8))  # Default to all 8 tips for an 8-channel LiHa
+
+    selected_tips_indexes = "\n".join([f"""             <Object Type="System.Int32"><int>{i}</int></Object>""" for i in tip_indices])
+
+    # transform selected_wells to list if they are provided as single integers
+    if isinstance(selected_wells_source, int):
+        selected_wells_source = [selected_wells_source]
+    if isinstance(selected_wells_target, int):
+        selected_wells_target = [selected_wells_target]
+
+    #define well_indexes and strings for source and target: 
+    selected_well_indexes_source = "\n".join([f"                    <int>{i}</int>" for i in selected_wells_source])
+    selected_well_indexes_target = "\n".join([f"                    <int>{i}</int>" for i in selected_wells_target])
+    
+    # Selected wells strings for 96 well plates
+    if len(selected_wells_source) == 1:
+        # All same well - calculate proper well name
+        offset = selected_wells_source[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        selected_wells_string_source = f"{row_letter}{col+1}"
+    else:
+        # Multiple different wells - Tecan uses column-major ordering
+        well_names = []
+        for offset in selected_wells_source:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells_string_source = ";".join(well_names)
+
+    if len(selected_wells_target) == 1:
+        offset = selected_wells_target[0]
+        col = offset // 8  # Column-major: 8 rows per column
+        row = offset % 8
+        row_letter = chr(65 + row)  # A=0, B=1, etc.
+        selected_wells_string_target = f"{row_letter}{col+1}"
+    else:
+        well_names = []
+        for offset in selected_wells_target:
+            col = offset // 8  # Column-major: 8 rows per column
+            row = offset % 8
+            row_letter = chr(65 + row)
+            well_names.append(f"{row_letter}{col+1}")
+        selected_wells_string_target = ";".join(well_names)    
+    
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "sample_transfer.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        DynamicDiTiHandling = DynamicDiTiHandling,
+        DynamicDiTiHandling_rule = DynamicDiTiHandling_rule,
+        pooling = pooling,
+        samples_per_pool = samples_per_pool,
+        labware_empty_tips = labware_empty_tips,
+        LiquidClass_EmptyTip = LiquidClass_EmptyTip,
+        volumes = volumes,
+        max_tip_reuse = max_tip_reuse,
+        multi_dispense = multi_dispense,
+        sample_count = sample_count,
+        sample_direction = sample_direction,
+        number_replicates = number_replicates,
+        replicate_direction = replicate_direction,
+        DiTi_type = DiTi_type,
+        DiTi_waste = DiTi_waste,
+        airgap_volume = airgap_volume,
+        airgap_speed = airgap_speed,
+        labware_source = labware_source,
+        tips_per_well_source = tips_per_well_source,
+        selected_well_indexes_source = selected_well_indexes_source,
+        selected_wells_string_source = selected_wells_string_source,
+        well_offset_source = well_offset_source,
+        labware_target = labware_target,
+        tips_per_well_target = tips_per_well_target,
+        selected_well_indexes_target = selected_well_indexes_target,
+        selected_wells_string_target = selected_wells_string_target,
+        well_offset_target = well_offset_target,
+        liquid_class = liquid_class,
+        selected_tips_indexes = selected_tips_indexes,
+        )
+
+    return xml_filled
+
+def make_fca_get_fingers_xml(
+    gripper_fingers: str,
+) -> str:
+    """Generate GetFingers XML command.
+    
+    Args:
+        gripper_fingers: Labware name of gripper fingers
+    
+    Returns:
+        XML string for FCAGetFingers command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "fca_get_fingers.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        gripper_fingers = gripper_fingers
+        )
+
+    return xml_filled
+
+def make_fca_drop_fingers_xml(
+    gripper_fingers: str | None = None
+) -> str:
+    """Generate DropFingers XML command.
+    
+    Args:
+        gripper_fingers: Labware name of gripper finger position. If none - uses BackToSource position
+    
+    Returns:
+        XML string for FCADropFingers command
+    """
+
+    #if gripper fingers not defined place the mounted ones back to Source, else use the position indicated in gripper_fingers
+    if gripper_fingers is None:
+        gripper_fingers = ""
+        position = "BackToSource"
+    else:
+        position = "BackToPosition"
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "fca_drop_fingers.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        gripper_fingers = gripper_fingers,
+        position = position
+        )
+
+    return xml_filled
 
 # ============================================================================
 # FCA (LiHa) MOVEMENT COMMANDS
@@ -900,6 +1339,330 @@ def make_mca_move_to_safe_position_xml(
     <LineNumber>0</LineNumber>
 </ScriptGroup>'''
 
+
+# ============================================================================
+# MCA (384-CHANNEL) MOVEMENT COMMANDS  
+# ============================================================================
+
+def make_mca384_move_xml(
+        movement_type: str,
+        movement_distance: int,
+        movement_speed: int = 100,
+        Z_offset: int = 0,
+        Z_position: str = "ZTravel",
+        adapter_plate: str = "Nothing mounted",
+        labware: str = "",
+        first_x_tip: int | str = "",
+        first_y_tip: int | str = "",
+        last_x_tip: int | str = "",
+        last_y_tip: int | str = "",
+):
+    """
+    Generate MCA384_move XML command.
+
+    Args:
+    movement_type : str
+        The type of movement to perform. 
+        Options: moveXonly, moveYonly, moveZonly, LocalZTravel, GlobalZTravel
+    movement_distance : int
+        Distance to move (in mm).
+    movement_speed : int, default=100
+        Speed of the movement.
+    Z_offset: int, default 0
+        Z-offset from final Z-position.
+    Z_position: str, default ZTravel.
+        Z_position after movement.
+        Options: ZTravel, ZStart, ZDispense, ZMax, ZBottom
+    adapter_plate : str, default=Nothing mounted
+        Name of the adapter plate mounted on the MCA384 head.
+        Options: Nothing mounted, 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+    labware : str, default=""
+        Name of the labware plate to target. Needed for LocalZTravel and GlobalZTravel.
+    first_x_tip : int | str, default=""
+        X-coordinate of the first tip mounted. Needed for LocalZTravel and GlobalZTravel.
+    first_y_tip : int | str, default=""
+        Y-coordinate of the first tip mounted. Needed for LocalZTravel and GlobalZTravel.
+    last_x_tip : int | str, default=""
+        X-coordinate of the last tip mounted. Needed for LocalZTravel and GlobalZTravel.
+    last_y_tip : int | str, default=""
+        Y-coordinate of the last tip mounted. Needed for LocalZTravel and GlobalZTravel.
+
+    Returns:
+        The XML string for MCA384_move command.
+    """
+    
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol",
+        "Nothing mounted": "NoAdapter"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_move.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    xml_filled = xml_template.format( 
+        movement_type = movement_type,
+        movement_speed = movement_speed,
+        movement_distance = movement_distance,
+        Z_offset = Z_offset,
+        Z_position = Z_position,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        labware = labware,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+        )
+
+    return xml_filled
+
+
+def make_mca384_get_headadapter_xml(
+    labware: str,
+    airgap: int = 0
+) -> str:
+    """Generate MCA Get Head Adapter XML command.
+    
+    Args:
+        labware: Head adapter to get
+        airgap: The volume for the air gap in microliters. Default is 0.
+    
+    Returns:
+        XML string for MCAGetHeadadapter command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_get_adapter.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        labware = labware,
+        airgap = airgap
+        )
+
+    return xml_filled
+
+
+def make_mca384_get_tips_xml(
+    DiTis: str,
+    adapter_plate: str,
+    blowout_airgap: int = 0,
+    columns: int | None = None,
+    rows: int | None = None,
+    tip_row: int = 1,
+    tip_col: int = 1
+) -> str:
+    """Generate MCA GetTips XML command.
+    
+    Args:
+        DiTis : str
+            Name of the DiTi type to use.
+        adapter_plate : str
+            Name of the adapter plate mounted on the MCA384 head.
+            Options: 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+        blowout_airgap : int, default=0
+            Airgap volume (in µL) to apply during tip blowout.
+        columns : int | None
+            Number of columns to pick up (partial tip pickup). 
+            Can be None if not limiting columns. Either `columns` or `rows` can be defined.
+        rows : int | None
+            Number of rows to pick up (partial tip pickup). 
+            Can be None if not limiting rows. Either `columns` or `rows` can be defined.
+        tip_row : int, default=1
+            Row index of the first tip to pick up.
+        tip_col : int, default=1
+            Column index of the first tip to pick up.
+    
+    Returns:
+        XML string for GetTips command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry + mounting behavior
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false"),
+        "DiTi384.Combo": (24, 16, 4.5, "false"),
+        "DiTi96.Combo": (24, 16, 4.5, "false"),  # still 384 geometry
+        "DiTi96": (12, 8, 9, "true"),
+        "DiTi96.ExtVol": (12, 8, 9, "true"),
+    }
+
+    tip_x_count, tip_y_count, tip_spacing, Mount_DiTis = ADAPTER_GEOMETRY[adapter_name]
+
+    # Define Tip Pick up layout
+    # start position 
+    first_x_tip = tip_col
+    first_y_tip = tip_row
+
+    #End positions
+    last_x_tip = tip_x_count if columns is None else tip_col + columns - 1
+    last_y_tip = tip_y_count if rows is None else tip_row + rows - 1
+
+    # define columns and rows for xml
+    columns = columns if columns is not None else 0
+    rows = rows if rows is not None else 0
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_get_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        blowout_airgap = blowout_airgap,
+        DiTis = DiTis,
+        columns = columns,
+        rows = rows,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        Mount_DiTis = Mount_DiTis,
+        tip_spacing = tip_spacing,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+    )
+
+    return xml_filled
+
+def make_mca384_drop_tips_xml(
+    labware: str,
+    adapter_plate: str,
+) -> str:
+    """Generate MCA DropTips XML command.
+    
+    Args:
+        labware : str
+            Name of the waste.
+        adapter_plate : str
+            Name of the adapter plate mounted on the MCA384 head.
+            Options: 384 Tips, 384 Tips Combo (Partial Tips), 96 MCA384 Tips, 96 MCA96 Tips, EVA (Extended Volume)
+    
+    Returns:
+        XML string for DropTips command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry + mounting behavior
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false"),
+        "DiTi384.Combo": (24, 16, 4.5, "false"),
+        "DiTi96.Combo": (24, 16, 4.5, "false"),  # still 384 geometry
+        "DiTi96": (12, 8, 9, "true"),
+        "DiTi96.ExtVol": (12, 8, 9, "true"),
+    }
+
+    tip_x_count, tip_y_count, tip_spacing, Mount_DiTis = ADAPTER_GEOMETRY[adapter_name]
+
+    # Define Tip Pick up layout
+    # start position 
+    first_x_tip = 1
+    first_y_tip = 1
+
+    # End positions
+    last_x_tip = tip_x_count 
+    last_y_tip = tip_y_count 
+
+    # Define columns and rows
+    columns = tip_x_count
+    rows = tip_y_count
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_drop_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        labware = labware,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        Mount_DiTis = Mount_DiTis,
+        columns = columns,
+        rows = rows,
+        tip_spacing = tip_spacing,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+    )
+
+    return xml_filled
+
+
+def make_mca384_drop_headadapter_xml(
+    labware: str = "",
+    airgap: int = 0
+) -> str:
+    """Generate MCA Drop Head Adapter XML command.
+    
+    Args:
+        labware: New head adapter to get after drop off. Default is "".
+        airgap: The volume for the air gap in microliters. Default is 0.
+    
+    Returns:
+        XML string for mca384_drop_headadapter command
+    """
+
+    # If new head adapter is provided in labware, pick it up.
+    new_adapter = "true" if labware else "false"
+
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_drop_adapter.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format( 
+        labware = labware,
+        airgap = airgap,
+        new_adapter = new_adapter
+        )
+
+    return xml_filled
 
 # ============================================================================
 # RGA (GRIPPER) MOVEMENT COMMANDS
