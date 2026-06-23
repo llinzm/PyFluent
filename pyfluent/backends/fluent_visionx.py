@@ -3746,6 +3746,62 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             traceback.print_exc()
             raise TecanError(f"Failed to transfer samples: {str(e)}", "VisionX", 1)
 
+    def wash(
+        self,
+        cleaner: str,
+        waste: str,
+        liquid_class: str = "Standard Wash",
+        waste_volume: int = 30,
+        cleaner_volume: int = 4,
+        tip_indices: Optional[List[int]] = None,
+    ):
+        """Wash LiHa tips at a wash station (via xml execute command).
+
+        Args:
+            cleaner: Name of the cleaner labware (e.g. "Wash Station Shallow Cleaner_1").
+            waste: Name of the waste labware (e.g. "Wash Station Waste_1").
+            liquid_class: Liquid class name. Default "Standard Wash".
+            waste_volume: Volume dispensed to waste (µL). Default 30.
+            cleaner_volume: Volume dispensed to cleaner (µL). Default 4.
+            tip_indices: LiHa tip indices to wash. Default is None, which uses all 8 tips (0-7).
+        """
+        try:
+            from .xml_commands import make_wash_xml
+
+            self.logger.info(
+                f"Washing tips at cleaner={cleaner}, waste={waste} (cleaner volume: {cleaner_volume}µL, waste volume: {waste_volume}µL)"
+            )
+
+            #generate xml with input variables
+            xml = make_wash_xml(
+                cleaner = cleaner,
+                waste = waste,
+                liquid_class = liquid_class,
+                waste_volume = waste_volume,
+                cleaner_volume = cleaner_volume,
+                tip_indices = tip_indices,
+                )
+
+            #log command
+            self.logger.debug(f"Wash XML: {xml[:200]}...")
+
+            # Execute command
+            self._execute_command(xml)
+
+        # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            #log send of command
+            self.logger.info(f"✓ Washed tips at cleaner={cleaner}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to wash: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to wash: {str(e)}", "VisionX", 1)
+
     # ========================================================================
     # FCA (LiHa) MOVEMENT OPERATIONS
     # ========================================================================

@@ -813,6 +813,59 @@ def make_sample_transfer_xml(
 
     return xml_filled
 
+
+def make_wash_xml(
+    cleaner: str,
+    waste: str,
+    liquid_class: str = "Standard Wash",
+    waste_volume: int = 30,
+    cleaner_volume: int = 4,
+    tip_indices: Optional[List[int]] = None,
+) -> str:
+    """Generate LiHa Wash XML command (V3 format).
+
+    Args:
+        cleaner: Name of the cleaner labware (e.g. "Wash Station Shallow Cleaner_1").
+            Also used as the command's labware name.
+        waste: Name of the waste labware (e.g. "Wash Station Waste_1").
+        liquid_class: Liquid class name. Defaults to "Standard Wash".
+        waste_volume: Volume dispensed to waste (µL). Defaults to 30.
+        cleaner_volume: Volume dispensed to cleaner (µL). Defaults to 4.
+        tip_indices: List of tip indices to wash. If None, uses all 8 tips (0-7).
+
+    Returns:
+        XML string for Wash command
+    """
+    if tip_indices is None:
+        tip_indices = list(range(8))
+
+    # Tip indices (multi-line <Object>/<int> form required by the wash command parser)
+    tips_xml = '\n'.join([
+        '                                                    <Object Type="System.Int32">\n'
+        f'                                                        <int>{i}</int>\n'
+        '                                                    </Object>'
+        for i in tip_indices
+    ])
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "wash.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        tips_xml = tips_xml,
+        cleaner = cleaner,
+        waste = waste,
+        liquid_class = liquid_class,
+        waste_volume = waste_volume,
+        cleaner_volume = cleaner_volume,
+        )
+
+    return xml_filled
+
 def make_fca_get_fingers_xml(
     gripper_fingers: str,
 ) -> str:
