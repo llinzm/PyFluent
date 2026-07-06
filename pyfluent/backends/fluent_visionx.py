@@ -4229,6 +4229,211 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             self.logger.error(f"Failed to drop tips with MCA: {e}")
             raise TecanError(f"Failed to drop tips with MCA: {str(e)}", "VisionX", 1)
 
+    def mca384_aspirate(
+        self,
+        labware: str,
+        volume: float,
+        liquid_class: str,
+        adapter_plate: str,
+        selected_wells: Optional[List[int]] = None,
+    ):
+        """Aspirate with the MCA384 (mounted 96- or 384-tip adapter).
+
+        Args:
+            labware: Source labware name.
+            volume: Volume to aspirate per tip (µL).
+            liquid_class: Liquid class name.
+            adapter_plate: Mounted adapter (e.g. "96 MCA96 Tips", "384 Tips").
+            selected_wells: 0-based well indices to aspirate from. None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_aspirate_xml
+
+            self.logger.info(f"MCA384 aspirating {volume}µL from {labware}")
+            xml = make_mca384_aspirate_xml(
+                labware=labware,
+                volume=volume,
+                liquid_class=liquid_class,
+                adapter_plate=adapter_plate,
+                selected_wells=selected_wells,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            self.logger.info(f"✓ MCA384 aspirated {volume}µL from {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to aspirate with MCA384: {e}")
+            raise TecanError(f"Failed to aspirate with MCA384: {str(e)}", "VisionX", 1)
+
+    def mca384_dispense(
+        self,
+        labware: str,
+        volume: float,
+        liquid_class: str,
+        adapter_plate: str,
+        selected_wells: Optional[List[int]] = None,
+    ):
+        """Dispense with the MCA384 (mounted 96- or 384-tip adapter).
+
+        Args:
+            labware: Target labware name.
+            volume: Volume to dispense per tip (µL).
+            liquid_class: Liquid class name.
+            adapter_plate: Mounted adapter (e.g. "96 MCA96 Tips", "384 Tips").
+            selected_wells: 0-based well indices to dispense into. None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_dispense_xml
+
+            self.logger.info(f"MCA384 dispensing {volume}µL to {labware}")
+            xml = make_mca384_dispense_xml(
+                labware=labware,
+                volume=volume,
+                liquid_class=liquid_class,
+                adapter_plate=adapter_plate,
+                selected_wells=selected_wells,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            self.logger.info(f"✓ MCA384 dispensed {volume}µL to {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to dispense with MCA384: {e}")
+            raise TecanError(f"Failed to dispense with MCA384: {str(e)}", "VisionX", 1)
+
+    def mca384_mix(
+        self,
+        labware: str,
+        volume: float,
+        liquid_class: str,
+        adapter_plate: str,
+        cycles: int = 1,
+        selected_wells: Optional[List[int]] = None,
+    ):
+        """Mix in place with the MCA384.
+
+        Args:
+            labware: Labware to mix in.
+            volume: Volume aspirated/dispensed per mix cycle (µL).
+            liquid_class: Liquid class name.
+            adapter_plate: Mounted adapter (e.g. "384 Tips").
+            cycles: Number of mix cycles.
+            selected_wells: 0-based well indices to mix. None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_mix_xml
+
+            self.logger.info(f"MCA384 mixing {volume}µL in {labware} ({cycles} cycles)")
+            xml = make_mca384_mix_xml(
+                labware=labware,
+                volume=volume,
+                liquid_class=liquid_class,
+                adapter_plate=adapter_plate,
+                cycles=cycles,
+                selected_wells=selected_wells,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            self.logger.info(f"✓ MCA384 mixed {volume}µL in {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to mix with MCA384: {e}")
+            raise TecanError(f"Failed to mix with MCA384: {str(e)}", "VisionX", 1)
+
+    def mca384_pick_up_tips(
+        self,
+        labware: str,
+        adapter_plate: str,
+        blowout_airgap: int = 0,
+        columns: Optional[int] = None,
+        rows: Optional[int] = None,
+    ):
+        """Pick up tips already present on the worktable with the MCA384.
+
+        Distinct from ``mca384_get_tips`` (which fetches a fresh DiTi rack).
+
+        Args:
+            labware: Tip labware to pick up from (e.g. "MCA384_ 50ul Filtered[001]").
+            adapter_plate: Mounted adapter (e.g. "384 Tips").
+            blowout_airgap: Air gap volume (µL).
+            columns: Number of columns to pick up (partial). None = full plate.
+            rows: Number of rows to pick up (partial). None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_pick_up_tips_xml
+
+            self.logger.info(f"MCA384 {adapter_plate} picking up tips from {labware}")
+            xml = make_mca384_pick_up_tips_xml(
+                labware=labware,
+                adapter_plate=adapter_plate,
+                blowout_airgap=blowout_airgap,
+                columns=columns,
+                rows=rows,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+
+            self.logger.info("✓ MCA384 picked up tips.")
+
+        except Exception as e:
+            self.logger.error(f"Failed to pick up tips with MCA384: {e}")
+            raise TecanError(f"Failed to pick up tips with MCA384: {str(e)}", "VisionX", 1)
+
+    def mca384_set_tips_back(
+        self,
+        labware: str,
+        adapter_plate: str,
+        back_mode: str = "BackToSource",
+        columns: Optional[int] = None,
+        rows: Optional[int] = None,
+    ):
+        """Return the mounted tips to their rack with the MCA384.
+
+        Args:
+            labware: Labware associated with the tip return (source rack / waste).
+            adapter_plate: Mounted adapter (e.g. "384 Tips").
+            back_mode: Where tips are returned ("BackToSource" or "BackToPosition").
+            columns: Number of columns. None = full plate.
+            rows: Number of rows. None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_set_tips_back_xml
+
+            self.logger.info(f"MCA384 {adapter_plate} setting tips back to {labware} ({back_mode})")
+            xml = make_mca384_set_tips_back_xml(
+                labware=labware,
+                adapter_plate=adapter_plate,
+                back_mode=back_mode,
+                columns=columns,
+                rows=rows,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+
+            self.logger.info("✓ MCA384 set tips back.")
+
+        except Exception as e:
+            self.logger.error(f"Failed to set tips back with MCA384: {e}")
+            raise TecanError(f"Failed to set tips back with MCA384: {str(e)}", "VisionX", 1)
+
     # ========================================================================
     # RGA (GRIPPER) OPERATIONS
     # ========================================================================
@@ -4575,6 +4780,75 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             import traceback
             traceback.print_exc()
             raise TecanError(f"Failed to add comment: {str(e)}", "VisionX", 1)
+
+    def wait(self, seconds: int, display_countdown: bool = True):
+        """Pause the script for a fixed duration (via xml execute command).
+
+        Args:
+            seconds: Wait duration in seconds.
+            display_countdown: Show a countdown in the runtime controller. Default True.
+        """
+        try:
+            from .xml_commands import make_wait_xml
+
+            #generate xml with input variables
+            xml = make_wait_xml(
+                duration = seconds,
+                display_countdown = display_countdown,
+            )
+
+            # log command
+            self.logger.debug(f"Wait XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Wait: {seconds}s")
+
+        except ImportError:
+            raise NotImplementedError("Wait not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to wait: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to wait: {str(e)}", "VisionX", 1)
+
+    # ========================================================================
+    # CPAC (TEMPERATURE CONTROL) OPERATIONS
+    # ========================================================================
+    # NOTE: PyFluent does not yet drive the CPAC device driver directly. These
+    # helpers currently only emit a descriptive comment into the FluentControl
+    # script, but expose a real function signature so scripts can already call
+    # them. Replace the body with the actual device-driver command once the
+    # CPAC integration is implemented.
+
+    def CPAC_set_temperature(self, device: str, temperature: float):
+        """Set the target temperature of a CPAC device.
+
+        NOTE: placeholder — currently only emits a comment into the script.
+
+        Args:
+            device: CPAC device name (e.g. "CPAC[001]").
+            temperature: Target temperature in °C.
+        """
+        self.logger.info(f"Setting {device} temperature to {temperature}°C")
+        # TODO: replace with the real CPAC device-driver command.
+        self.comment(text=f"Set {device} temperature to {temperature}°C")
+
+    def CPAC_off(self, device: str):
+        """Turn a CPAC device off.
+
+        NOTE: placeholder — currently only emits a comment into the script.
+
+        Args:
+            device: CPAC device name (e.g. "CPAC[001]").
+        """
+        self.logger.info(f"Turning {device} off")
+        # TODO: replace with the real CPAC device-driver command.
+        self.comment(text=f"Turn {device} off")
 
     def call_subroutine(self, name: str, mode: str = "Synchronous"):
         """Call a subroutine (via xml execute command).
