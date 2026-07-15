@@ -4816,6 +4816,81 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             traceback.print_exc()
             raise TecanError(f"Failed to wait: {str(e)}", "VisionX", 1)
 
+    def start_timer(self, timer_number: int = 1):
+        """Start a FluentControl timer (StartTimer statement).
+
+        Pairs with :meth:`wait_for_timer`. The timer's clock starts here, so any
+        work performed between ``start_timer`` and the matching ``wait_for_timer``
+        overlaps the timed interval (the wait only blocks for the remaining time).
+
+        Args:
+            timer_number: Timer identifier (1-based) to start.
+        """
+        try:
+            from .xml_commands import make_start_timer_xml
+
+            #generate xml with input variables
+            xml = make_start_timer_xml(
+                timer_number = timer_number,
+            )
+
+            # log command
+            self.logger.debug(f"StartTimer XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            if self.simulation_mode:
+                import time
+                time.sleep(0.5)
+            # log command
+            self.logger.info(f"Started timer {timer_number}")
+
+        except ImportError:
+            raise NotImplementedError("StartTimer not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to start timer: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to start timer: {str(e)}", "VisionX", 1)
+
+    def wait_for_timer(self, timer_number: int = 1, duration: int = 0):
+        """Block until a FluentControl timer reaches a duration (WaitForTimer).
+
+        Waits until ``duration`` seconds have elapsed since the matching
+        :meth:`start_timer` fired; returns immediately if that time already
+        passed.
+
+        Args:
+            timer_number: Timer identifier (1-based) to wait on.
+            duration: Total seconds, measured from the matching ``start_timer``.
+        """
+        try:
+            from .xml_commands import make_wait_for_timer_xml
+
+            #generate xml with input variables
+            xml = make_wait_for_timer_xml(
+                timer_number = timer_number,
+                duration = duration,
+            )
+
+            # log command
+            self.logger.debug(f"WaitForTimer XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Wait for timer {timer_number}: {duration}s")
+
+        except ImportError:
+            raise NotImplementedError("WaitForTimer not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to wait for timer: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to wait for timer: {str(e)}", "VisionX", 1)
+
     # ========================================================================
     # CPAC (TEMPERATURE CONTROL) OPERATIONS
     # ========================================================================

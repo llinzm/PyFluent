@@ -1037,6 +1037,64 @@ def make_wait_xml(
 
     return xml_filled
 
+def make_start_timer_xml(
+    timer_number: int = 1,
+) -> str:
+    """Generate StartTimer XML command.
+
+    Args:
+        timer_number: Timer identifier (1-based) to start.
+
+    Returns:
+        XML string for StartTimer command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "start_timer.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        timer_number = timer_number,
+        )
+
+    return xml_filled
+
+def make_wait_for_timer_xml(
+    timer_number: int = 1,
+    duration: int = 0,
+) -> str:
+    """Generate WaitForTimer XML command.
+
+    Waits until ``duration`` seconds have elapsed since the matching StartTimer
+    fired (returns immediately if that time already passed).
+
+    Args:
+        timer_number: Timer identifier (1-based) to wait on.
+        duration: Total duration in seconds, measured from the matching StartTimer.
+
+    Returns:
+        XML string for WaitForTimer command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "wait_for_timer.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        timer_number = timer_number,
+        duration = duration,
+        )
+
+    return xml_filled
+
 def make_call_subroutine_xml(
     name: str,
     mode: str = "Synchronous",

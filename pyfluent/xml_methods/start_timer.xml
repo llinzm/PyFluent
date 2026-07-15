@@ -1,0 +1,16 @@
+<ScriptGroup>
+  <Objects>
+    <Object Type="Tecan.Core.Scripting.StartTimerStatement">
+      <StartTimerStatement>
+        <Timer>{timer_number}</Timer>
+        <IsBreakpoint>False</IsBreakpoint>
+        <IsDisabledForExecution>False</IsDisabledForExecution>
+        <LineNumber>1</LineNumber>
+      </StartTimerStatement>
+    </Object>
+  </Objects>
+  <Name></Name>
+  <IsBreakpoint>False</IsBreakpoint>
+  <IsDisabledForExecution>False</IsDisabledForExecution>
+  <LineNumber>0</LineNumber>
+</ScriptGroup>
