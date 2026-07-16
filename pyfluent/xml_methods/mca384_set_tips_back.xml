@@ -1,0 +1,100 @@
+<ScriptGroup>
+    <Objects>
+        <Object Type="Tecan.Core.Instrument.Devices.Mca.Mca384.Scripting.Mca384SetTipsBackScriptCommandDataV2">
+            <Mca384SetTipsBackScriptCommandDataV2>
+                <UseSourceAsBackPosition>
+                    <Backs>{back_mode}</Backs>
+                </UseSourceAsBackPosition>
+                <Data Type="Tecan.Core.Instrument.Devices.Mca.Mca384.Scripting.Mca384PartialTipCommandBaseDataV2">
+                    <Mca384PartialTipCommandBaseDataV2>
+                        <PartialColumns>{columns}</PartialColumns>
+                        <PartialRows>{rows}</PartialRows>
+                        <PartialColumnOffset>0</PartialColumnOffset>
+                        <PartialRowsOffset>0</PartialRowsOffset>
+                        <HeadPosition>
+                            <HeadPositions>Left</HeadPositions>
+                        </HeadPosition>
+                        <RemoveRack>False</RemoveRack>
+                        <WasteForDitis></WasteForDitis>
+                        <Data Type="Tecan.Core.Instrument.Devices.Mca._384.Scripting.Data.Mca384ScriptCommandUsingWellSelectionBaseDataV6">
+                            <Mca384ScriptCommandUsingWellSelectionBaseDataV6>
+                                <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV2">
+                                    <ScriptCommandCommonDataV2>
+                                        <LabwareName>{labware}</LabwareName>
+                                        <LiquidClassVariablesNames />
+                                        <LiquidClassVariablesValues />
+                                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
+                                            <DeviceAliasStatementBaseDataV1>
+                                                <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
+                                                    <DeviceAlias>Instrument=1/Device=MCA384:1</DeviceAlias>
+                                                </Alias>
+                                                <ID>
+                                                    <AvailableID></AvailableID>
+                                                </ID>
+                                                <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
+                                                    <ScriptStatementBaseDataV1>
+                                                        <IsBreakpoint>False</IsBreakpoint>
+                                                        <IsDisabledForExecution>False</IsDisabledForExecution>
+                                                        <GroupLineNumber>0</GroupLineNumber>
+                                                        <LineNumber>1</LineNumber>
+                                                    </ScriptStatementBaseDataV1>
+                                                </Data>
+                                            </DeviceAliasStatementBaseDataV1>
+                                        </Data>
+                                    </ScriptCommandCommonDataV2>
+                                </Data>
+                                <WellOffset>0</WellOffset>
+                                <PositionFirstTip>
+                                    <Point>
+                                        <X>0</X>
+                                        <Y>0</Y>
+                                    </Point>
+                                </PositionFirstTip>
+                                <Compartment>1</Compartment>
+                                <AdapterPlate>
+                                    <AdapterData>
+                                        <Name>{adapter_plate}</Name>
+                                        <Type>DiTiAdapter</Type>
+                                        <CanMountTecanDiTis>{can_mount}</CanMountTecanDiTis>
+                                        <XCount>{tip_x_count}</XCount>
+                                        <YCount>{tip_y_count}</YCount>
+                                        <XSpacing>{tip_spacing}</XSpacing>
+                                        <YSpacing>{tip_spacing}</YSpacing>
+                                        <ID>TOOLTYPE:Mca384.Adapter/TOOLNAME:{adapter_name}</ID>
+                                        <UsableTips>
+                                            <UsableTips>All</UsableTips>
+                                        </UsableTips>
+                                        <SortNumber>{sort_number}</SortNumber>
+                                        <MountColumnRowWise>false</MountColumnRowWise>
+                                    </AdapterData>
+                                </AdapterPlate>
+                                <UsedTip>
+                                    <UsableTips>All</UsableTips>
+                                </UsedTip>
+                                <FirstTipXPosition>{first_x_tip}</FirstTipXPosition>
+                                <FirstTipYPosition>{first_y_tip}</FirstTipYPosition>
+                                <LastTipXPosition>{last_x_tip}</LastTipXPosition>
+                                <LastTipYPosition>{last_y_tip}</LastTipYPosition>
+                                <Column>0</Column>
+                                <Row>0</Row>
+                                <RowOffset>0</RowOffset>
+                                <ColumnOffset>0</ColumnOffset>
+                                <OrientationPhi>0</OrientationPhi>
+                                <OrientationPsi>0</OrientationPsi>
+                                <OrientationTheta>0</OrientationTheta>
+                                <SelectedRowsOrColumns></SelectedRowsOrColumns>
+                                <SubsequentPipettingDirectionIsRow>False</SubsequentPipettingDirectionIsRow>
+                                <LiquidClassVariablesNames />
+                                <LiquidClassVariablesValues />
+                            </Mca384ScriptCommandUsingWellSelectionBaseDataV6>
+                        </Data>
+                    </Mca384PartialTipCommandBaseDataV2>
+                </Data>
+            </Mca384SetTipsBackScriptCommandDataV2>
+        </Object>
+    </Objects>
+    <Name></Name>
+    <IsBreakpoint>False</IsBreakpoint>
+    <IsDisabledForExecution>False</IsDisabledForExecution>
+    <LineNumber>0</LineNumber>
+</ScriptGroup>

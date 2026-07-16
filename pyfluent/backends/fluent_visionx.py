@@ -3746,6 +3746,62 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             traceback.print_exc()
             raise TecanError(f"Failed to transfer samples: {str(e)}", "VisionX", 1)
 
+    def wash(
+        self,
+        cleaner: str,
+        waste: str,
+        liquid_class: str = "Standard Wash",
+        waste_volume: int = 30,
+        cleaner_volume: int = 4,
+        tip_indices: Optional[List[int]] = None,
+    ):
+        """Wash LiHa tips at a wash station (via xml execute command).
+
+        Args:
+            cleaner: Name of the cleaner labware (e.g. "Wash Station Shallow Cleaner_1").
+            waste: Name of the waste labware (e.g. "Wash Station Waste_1").
+            liquid_class: Liquid class name. Default "Standard Wash".
+            waste_volume: Volume dispensed to waste (µL). Default 30.
+            cleaner_volume: Volume dispensed to cleaner (µL). Default 4.
+            tip_indices: LiHa tip indices to wash. Default is None, which uses all 8 tips (0-7).
+        """
+        try:
+            from .xml_commands import make_wash_xml
+
+            self.logger.info(
+                f"Washing tips at cleaner={cleaner}, waste={waste} (cleaner volume: {cleaner_volume}µL, waste volume: {waste_volume}µL)"
+            )
+
+            #generate xml with input variables
+            xml = make_wash_xml(
+                cleaner = cleaner,
+                waste = waste,
+                liquid_class = liquid_class,
+                waste_volume = waste_volume,
+                cleaner_volume = cleaner_volume,
+                tip_indices = tip_indices,
+                )
+
+            #log command
+            self.logger.debug(f"Wash XML: {xml[:200]}...")
+
+            # Execute command
+            self._execute_command(xml)
+
+        # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            #log send of command
+            self.logger.info(f"✓ Washed tips at cleaner={cleaner}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to wash: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to wash: {str(e)}", "VisionX", 1)
+
     # ========================================================================
     # FCA (LiHa) MOVEMENT OPERATIONS
     # ========================================================================
@@ -4173,6 +4229,211 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             self.logger.error(f"Failed to drop tips with MCA: {e}")
             raise TecanError(f"Failed to drop tips with MCA: {str(e)}", "VisionX", 1)
 
+    def mca384_aspirate(
+        self,
+        labware: str,
+        volume: float,
+        liquid_class: str,
+        adapter_plate: str,
+        selected_wells: Optional[List[int]] = None,
+    ):
+        """Aspirate with the MCA384 (mounted 96- or 384-tip adapter).
+
+        Args:
+            labware: Source labware name.
+            volume: Volume to aspirate per tip (µL).
+            liquid_class: Liquid class name.
+            adapter_plate: Mounted adapter (e.g. "96 MCA96 Tips", "384 Tips").
+            selected_wells: 0-based well indices to aspirate from. None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_aspirate_xml
+
+            self.logger.info(f"MCA384 aspirating {volume}µL from {labware}")
+            xml = make_mca384_aspirate_xml(
+                labware=labware,
+                volume=volume,
+                liquid_class=liquid_class,
+                adapter_plate=adapter_plate,
+                selected_wells=selected_wells,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            self.logger.info(f"✓ MCA384 aspirated {volume}µL from {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to aspirate with MCA384: {e}")
+            raise TecanError(f"Failed to aspirate with MCA384: {str(e)}", "VisionX", 1)
+
+    def mca384_dispense(
+        self,
+        labware: str,
+        volume: float,
+        liquid_class: str,
+        adapter_plate: str,
+        selected_wells: Optional[List[int]] = None,
+    ):
+        """Dispense with the MCA384 (mounted 96- or 384-tip adapter).
+
+        Args:
+            labware: Target labware name.
+            volume: Volume to dispense per tip (µL).
+            liquid_class: Liquid class name.
+            adapter_plate: Mounted adapter (e.g. "96 MCA96 Tips", "384 Tips").
+            selected_wells: 0-based well indices to dispense into. None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_dispense_xml
+
+            self.logger.info(f"MCA384 dispensing {volume}µL to {labware}")
+            xml = make_mca384_dispense_xml(
+                labware=labware,
+                volume=volume,
+                liquid_class=liquid_class,
+                adapter_plate=adapter_plate,
+                selected_wells=selected_wells,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            self.logger.info(f"✓ MCA384 dispensed {volume}µL to {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to dispense with MCA384: {e}")
+            raise TecanError(f"Failed to dispense with MCA384: {str(e)}", "VisionX", 1)
+
+    def mca384_mix(
+        self,
+        labware: str,
+        volume: float,
+        liquid_class: str,
+        adapter_plate: str,
+        cycles: int = 1,
+        selected_wells: Optional[List[int]] = None,
+    ):
+        """Mix in place with the MCA384.
+
+        Args:
+            labware: Labware to mix in.
+            volume: Volume aspirated/dispensed per mix cycle (µL).
+            liquid_class: Liquid class name.
+            adapter_plate: Mounted adapter (e.g. "384 Tips").
+            cycles: Number of mix cycles.
+            selected_wells: 0-based well indices to mix. None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_mix_xml
+
+            self.logger.info(f"MCA384 mixing {volume}µL in {labware} ({cycles} cycles)")
+            xml = make_mca384_mix_xml(
+                labware=labware,
+                volume=volume,
+                liquid_class=liquid_class,
+                adapter_plate=adapter_plate,
+                cycles=cycles,
+                selected_wells=selected_wells,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+
+            self.logger.info(f"✓ MCA384 mixed {volume}µL in {labware}")
+
+        except Exception as e:
+            self.logger.error(f"Failed to mix with MCA384: {e}")
+            raise TecanError(f"Failed to mix with MCA384: {str(e)}", "VisionX", 1)
+
+    def mca384_pick_up_tips(
+        self,
+        labware: str,
+        adapter_plate: str,
+        blowout_airgap: int = 0,
+        columns: Optional[int] = None,
+        rows: Optional[int] = None,
+    ):
+        """Pick up tips already present on the worktable with the MCA384.
+
+        Distinct from ``mca384_get_tips`` (which fetches a fresh DiTi rack).
+
+        Args:
+            labware: Tip labware to pick up from (e.g. "MCA384_ 50ul Filtered[001]").
+            adapter_plate: Mounted adapter (e.g. "384 Tips").
+            blowout_airgap: Air gap volume (µL).
+            columns: Number of columns to pick up (partial). None = full plate.
+            rows: Number of rows to pick up (partial). None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_pick_up_tips_xml
+
+            self.logger.info(f"MCA384 {adapter_plate} picking up tips from {labware}")
+            xml = make_mca384_pick_up_tips_xml(
+                labware=labware,
+                adapter_plate=adapter_plate,
+                blowout_airgap=blowout_airgap,
+                columns=columns,
+                rows=rows,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+
+            self.logger.info("✓ MCA384 picked up tips.")
+
+        except Exception as e:
+            self.logger.error(f"Failed to pick up tips with MCA384: {e}")
+            raise TecanError(f"Failed to pick up tips with MCA384: {str(e)}", "VisionX", 1)
+
+    def mca384_set_tips_back(
+        self,
+        labware: str,
+        adapter_plate: str,
+        back_mode: str = "BackToSource",
+        columns: Optional[int] = None,
+        rows: Optional[int] = None,
+    ):
+        """Return the mounted tips to their rack with the MCA384.
+
+        Args:
+            labware: Labware associated with the tip return (source rack / waste).
+            adapter_plate: Mounted adapter (e.g. "384 Tips").
+            back_mode: Where tips are returned ("BackToSource" or "BackToPosition").
+            columns: Number of columns. None = full plate.
+            rows: Number of rows. None = full plate.
+        """
+        try:
+            from .xml_commands import make_mca384_set_tips_back_xml
+
+            self.logger.info(f"MCA384 {adapter_plate} setting tips back to {labware} ({back_mode})")
+            xml = make_mca384_set_tips_back_xml(
+                labware=labware,
+                adapter_plate=adapter_plate,
+                back_mode=back_mode,
+                columns=columns,
+                rows=rows,
+            )
+            self._execute_command(xml)
+
+            if self.simulation_mode:
+                import time
+                time.sleep(1.0)
+
+            self.logger.info("✓ MCA384 set tips back.")
+
+        except Exception as e:
+            self.logger.error(f"Failed to set tips back with MCA384: {e}")
+            raise TecanError(f"Failed to set tips back with MCA384: {str(e)}", "VisionX", 1)
+
     # ========================================================================
     # RGA (GRIPPER) OPERATIONS
     # ========================================================================
@@ -4415,7 +4676,289 @@ class FluentVisionX(LiquidHandlerBackend if PYLABROBOT_AVAILABLE else object):
             self.logger.error(f"Failed to drop fingers: {e}")
             import traceback
             traceback.print_exc()
-            raise TecanError(f"Failed to drop fingers: {str(e)}", "VisionX", 1)   
+            raise TecanError(f"Failed to drop fingers: {str(e)}", "VisionX", 1)
+
+    def rga_get_fingers(self, gripper_fingers: str):
+        """Get RGA gripper fingers (via xml execute command).
+
+        Args:
+            gripper_fingers: Gripper fingers to get (e.g. "Centric[001]", "Eccentric[001]")
+        """
+        try:
+            from .xml_commands import make_rga_get_fingers_xml
+
+            #generate xml with input variables
+            xml = make_rga_get_fingers_xml(
+                gripper_fingers = gripper_fingers
+            )
+
+            # log command
+            self.logger.debug(f"RGA get fingers XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Got RGA fingers: {gripper_fingers}")
+
+        except ImportError:
+            raise NotImplementedError("RGA GetFingers not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to get RGA fingers: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to get RGA fingers: {str(e)}", "VisionX", 1)
+
+    def rga_drop_fingers(self, position: str = "BackToSource"):
+        """Drop RGA gripper fingers (via xml execute command).
+
+        Args:
+            position: Drop position (e.g. "BackToSource")
+        """
+        try:
+            from .xml_commands import make_rga_drop_fingers_xml
+
+            #generate xml with input variables
+            xml = make_rga_drop_fingers_xml(
+                position = position
+            )
+
+            # log command
+            self.logger.debug(f"RGA drop fingers XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Dropped RGA fingers: {position}")
+
+        except ImportError:
+            raise NotImplementedError("RGA DropFingers not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to drop RGA fingers: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to drop RGA fingers: {str(e)}", "VisionX", 1)
+
+    # ========================================================================
+    # SCRIPTING / FLOW CONTROL COMMANDS
+    # ========================================================================
+
+    def comment(self, text: str):
+        """Insert a comment statement into the script (via xml execute command).
+
+        Args:
+            text: Comment text to display in the script
+        """
+        try:
+            from .xml_commands import make_comment_xml
+
+            #generate xml with input variables
+            xml = make_comment_xml(
+                text = text
+            )
+
+            # log command
+            self.logger.debug(f"Comment XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Comment: {text}")
+
+        except ImportError:
+            raise NotImplementedError("Comment not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to add comment: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to add comment: {str(e)}", "VisionX", 1)
+
+    def wait(self, seconds: int, display_countdown: bool = True):
+        """Pause the script for a fixed duration (via xml execute command).
+
+        Args:
+            seconds: Wait duration in seconds.
+            display_countdown: Show a countdown in the runtime controller. Default True.
+        """
+        try:
+            from .xml_commands import make_wait_xml
+
+            #generate xml with input variables
+            xml = make_wait_xml(
+                duration = seconds,
+                display_countdown = display_countdown,
+            )
+
+            # log command
+            self.logger.debug(f"Wait XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Wait: {seconds}s")
+
+        except ImportError:
+            raise NotImplementedError("Wait not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to wait: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to wait: {str(e)}", "VisionX", 1)
+
+    def start_timer(self, timer_number: int = 1):
+        """Start a FluentControl timer (StartTimer statement).
+
+        Pairs with :meth:`wait_for_timer`. The timer's clock starts here, so any
+        work performed between ``start_timer`` and the matching ``wait_for_timer``
+        overlaps the timed interval (the wait only blocks for the remaining time).
+
+        Args:
+            timer_number: Timer identifier (1-based) to start.
+        """
+        try:
+            from .xml_commands import make_start_timer_xml
+
+            #generate xml with input variables
+            xml = make_start_timer_xml(
+                timer_number = timer_number,
+            )
+
+            # log command
+            self.logger.debug(f"StartTimer XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            if self.simulation_mode:
+                import time
+                time.sleep(0.5)
+            # log command
+            self.logger.info(f"Started timer {timer_number}")
+
+        except ImportError:
+            raise NotImplementedError("StartTimer not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to start timer: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to start timer: {str(e)}", "VisionX", 1)
+
+    def wait_for_timer(self, timer_number: int = 1, duration: int = 0):
+        """Block until a FluentControl timer reaches a duration (WaitForTimer).
+
+        Waits until ``duration`` seconds have elapsed since the matching
+        :meth:`start_timer` fired; returns immediately if that time already
+        passed.
+
+        Args:
+            timer_number: Timer identifier (1-based) to wait on.
+            duration: Total seconds, measured from the matching ``start_timer``.
+        """
+        try:
+            from .xml_commands import make_wait_for_timer_xml
+
+            #generate xml with input variables
+            xml = make_wait_for_timer_xml(
+                timer_number = timer_number,
+                duration = duration,
+            )
+
+            # log command
+            self.logger.debug(f"WaitForTimer XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Wait for timer {timer_number}: {duration}s")
+
+        except ImportError:
+            raise NotImplementedError("WaitForTimer not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to wait for timer: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to wait for timer: {str(e)}", "VisionX", 1)
+
+    # ========================================================================
+    # CPAC (TEMPERATURE CONTROL) OPERATIONS
+    # ========================================================================
+    # NOTE: PyFluent does not yet drive the CPAC device driver directly. These
+    # helpers currently only emit a descriptive comment into the FluentControl
+    # script, but expose a real function signature so scripts can already call
+    # them. Replace the body with the actual device-driver command once the
+    # CPAC integration is implemented.
+
+    def CPAC_set_temperature(self, device: str, temperature: float):
+        """Set the target temperature of a CPAC device.
+
+        NOTE: placeholder — currently only emits a comment into the script.
+
+        Args:
+            device: CPAC device name (e.g. "CPAC[001]").
+            temperature: Target temperature in °C.
+        """
+        self.logger.info(f"Setting {device} temperature to {temperature}°C")
+        # TODO: replace with the real CPAC device-driver command.
+        self.comment(text=f"Set {device} temperature to {temperature}°C")
+
+    def CPAC_off(self, device: str):
+        """Turn a CPAC device off.
+
+        NOTE: placeholder — currently only emits a comment into the script.
+
+        Args:
+            device: CPAC device name (e.g. "CPAC[001]").
+        """
+        self.logger.info(f"Turning {device} off")
+        # TODO: replace with the real CPAC device-driver command.
+        self.comment(text=f"Turn {device} off")
+
+    def call_subroutine(self, name: str, mode: str = "Synchronous"):
+        """Call a subroutine (via xml execute command).
+
+        Args:
+            name: Name of the subroutine to call
+            mode: Execution mode (e.g. "Synchronous")
+        """
+        try:
+            from .xml_commands import make_call_subroutine_xml
+
+            #generate xml with input variables
+            xml = make_call_subroutine_xml(
+                name = name,
+                mode = mode
+            )
+
+            # log command
+            self.logger.debug(f"Call subroutine XML: {xml[:200]}...")
+            # execute command
+            self._execute_command(xml)
+            # In simulation, wait longer for the command to execute visually
+            if self.simulation_mode:
+                import time
+                time.sleep(1.5)
+            # log command
+            self.logger.info(f"Called subroutine: {name} ({mode})")
+
+        except ImportError:
+            raise NotImplementedError("CallSubroutine not implemented")
+        except Exception as e:
+            self.logger.error(f"Failed to call subroutine: {e}")
+            import traceback
+            traceback.print_exc()
+            raise TecanError(f"Failed to call subroutine: {str(e)}", "VisionX", 1)
 
     # ========================================================================
     # GENERIC COMMAND (like C# GenericCommand)

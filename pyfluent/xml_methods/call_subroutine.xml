@@ -1,0 +1,23 @@
+<ScriptGroup>
+  <Objects>
+    <Object Type="Tecan.Core.Scripting.SubRoutineStatement">
+      <SubRoutineStatement>
+        <SubRoutine>{name}</SubRoutine>
+        <Mode>
+          <ExecutionMode>{mode}</ExecutionMode>
+        </Mode>
+        <VariableMappingsStart />
+        <VariableMappingsEnd />
+        <IsStarted>False</IsStarted>
+        <DepthLevel>0</DepthLevel>
+        <IsBreakpoint>False</IsBreakpoint>
+        <IsDisabledForExecution>False</IsDisabledForExecution>
+        <LineNumber>1</LineNumber>
+      </SubRoutineStatement>
+    </Object>
+  </Objects>
+  <Name></Name>
+  <IsBreakpoint>False</IsBreakpoint>
+  <IsDisabledForExecution>False</IsDisabledForExecution>
+  <LineNumber>0</LineNumber>
+</ScriptGroup>

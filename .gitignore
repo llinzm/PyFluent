@@ -34,6 +34,8 @@ ENV/
 htmlcov/
 *.cover
 .hypothesis/
+testing/
+**/testing/
 
 # Documentation
 docs/_build/

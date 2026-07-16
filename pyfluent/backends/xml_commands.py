@@ -813,6 +813,59 @@ def make_sample_transfer_xml(
 
     return xml_filled
 
+
+def make_wash_xml(
+    cleaner: str,
+    waste: str,
+    liquid_class: str = "Standard Wash",
+    waste_volume: int = 30,
+    cleaner_volume: int = 4,
+    tip_indices: Optional[List[int]] = None,
+) -> str:
+    """Generate LiHa Wash XML command (V3 format).
+
+    Args:
+        cleaner: Name of the cleaner labware (e.g. "Wash Station Shallow Cleaner_1").
+            Also used as the command's labware name.
+        waste: Name of the waste labware (e.g. "Wash Station Waste_1").
+        liquid_class: Liquid class name. Defaults to "Standard Wash".
+        waste_volume: Volume dispensed to waste (µL). Defaults to 30.
+        cleaner_volume: Volume dispensed to cleaner (µL). Defaults to 4.
+        tip_indices: List of tip indices to wash. If None, uses all 8 tips (0-7).
+
+    Returns:
+        XML string for Wash command
+    """
+    if tip_indices is None:
+        tip_indices = list(range(8))
+
+    # Tip indices (multi-line <Object>/<int> form required by the wash command parser)
+    tips_xml = '\n'.join([
+        '                                                    <Object Type="System.Int32">\n'
+        f'                                                        <int>{i}</int>\n'
+        '                                                    </Object>'
+        for i in tip_indices
+    ])
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "wash.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        tips_xml = tips_xml,
+        cleaner = cleaner,
+        waste = waste,
+        liquid_class = liquid_class,
+        waste_volume = waste_volume,
+        cleaner_volume = cleaner_volume,
+        )
+
+    return xml_filled
+
 def make_fca_get_fingers_xml(
     gripper_fingers: str,
 ) -> str:
@@ -866,9 +919,207 @@ def make_fca_drop_fingers_xml(
         xml_template = f.read()
 
     # replace variables
-    xml_filled = xml_template.format( 
+    xml_filled = xml_template.format(
         gripper_fingers = gripper_fingers,
         position = position
+        )
+
+    return xml_filled
+
+def make_rga_get_fingers_xml(
+    gripper_fingers: str,
+) -> str:
+    """Generate RGA GetFingers XML command.
+
+    Args:
+        gripper_fingers: Labware name of gripper fingers (e.g. "Centric[001]", "Eccentric[001]")
+
+    Returns:
+        XML string for RGA GetFingers command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "rga_get_fingers.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        gripper_fingers = gripper_fingers
+        )
+
+    return xml_filled
+
+def make_rga_drop_fingers_xml(
+    position: str = "BackToSource",
+) -> str:
+    """Generate RGA DropFingers XML command.
+
+    Args:
+        position: Drop position (e.g. "BackToSource")
+
+    Returns:
+        XML string for RGA DropFingers command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "rga_drop_fingers.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        position = position
+        )
+
+    return xml_filled
+
+# ============================================================================
+# SCRIPTING / FLOW CONTROL COMMANDS
+# ============================================================================
+
+def make_comment_xml(
+    text: str,
+) -> str:
+    """Generate Comment XML command.
+
+    Args:
+        text: Comment text to display in the script
+
+    Returns:
+        XML string for Comment command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "comment.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        text = text
+        )
+
+    return xml_filled
+
+def make_wait_xml(
+    duration: int,
+    display_countdown: bool = True,
+) -> str:
+    """Generate Wait XML command.
+
+    Args:
+        duration: Wait duration in seconds.
+        display_countdown: Show a countdown in the runtime controller. Default True.
+
+    Returns:
+        XML string for Wait command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "wait.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        duration = duration,
+        display_countdown = "true" if display_countdown else "false",
+        )
+
+    return xml_filled
+
+def make_start_timer_xml(
+    timer_number: int = 1,
+) -> str:
+    """Generate StartTimer XML command.
+
+    Args:
+        timer_number: Timer identifier (1-based) to start.
+
+    Returns:
+        XML string for StartTimer command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "start_timer.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        timer_number = timer_number,
+        )
+
+    return xml_filled
+
+def make_wait_for_timer_xml(
+    timer_number: int = 1,
+    duration: int = 0,
+) -> str:
+    """Generate WaitForTimer XML command.
+
+    Waits until ``duration`` seconds have elapsed since the matching StartTimer
+    fired (returns immediately if that time already passed).
+
+    Args:
+        timer_number: Timer identifier (1-based) to wait on.
+        duration: Total duration in seconds, measured from the matching StartTimer.
+
+    Returns:
+        XML string for WaitForTimer command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "wait_for_timer.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        timer_number = timer_number,
+        duration = duration,
+        )
+
+    return xml_filled
+
+def make_call_subroutine_xml(
+    name: str,
+    mode: str = "Synchronous",
+) -> str:
+    """Generate CallSubroutine XML command.
+
+    Args:
+        name: Name of the subroutine to call
+        mode: Execution mode (e.g. "Synchronous")
+
+    Returns:
+        XML string for CallSubroutine command
+    """
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "call_subroutine.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        name = name,
+        mode = mode
         )
 
     return xml_filled
@@ -1663,6 +1914,425 @@ def make_mca384_drop_headadapter_xml(
         )
 
     return xml_filled
+
+# ============================================================================
+# MCA384 PIPETTING & TIP COMMANDS (aspirate / dispense / mix / pick-up / set-back)
+# ============================================================================
+
+def make_mca384_aspirate_xml(
+    labware: str,
+    volume: float,
+    liquid_class: str,
+    adapter_plate: str,
+    selected_wells: list | None = None,
+) -> str:
+    """Generate an MCA384 Aspirate XML command.
+
+    Args:
+        labware: Source labware name.
+        volume: Volume to aspirate per tip (µL).
+        liquid_class: Liquid class name.
+        adapter_plate: Mounted adapter (e.g. "96 MCA96 Tips", "384 Tips").
+        selected_wells: 0-based well indices to aspirate from. None = full plate.
+
+    Returns:
+        XML string for the Aspirate command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry (x_count, y_count, spacing, can_mount, sort_number)
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false", 20),
+        "DiTi384.Combo": (24, 16, 4.5, "false", 20),
+        "DiTi96.Combo": (24, 16, 4.5, "true", 30),
+        "DiTi96": (12, 8, 9, "true", 40),
+        "DiTi96.ExtVol": (12, 8, 9, "true", 50),
+    }
+    tip_x_count, tip_y_count, tip_spacing, can_mount, sort_number = ADAPTER_GEOMETRY[adapter_name]
+
+    # full-plate tip block
+    first_x_tip = 1
+    first_y_tip = 1
+    last_x_tip = tip_x_count
+    last_y_tip = tip_y_count
+
+    # build the <SelectedWellIndexes> block (empty element = full plate; the
+    # element must always be present or FluentControl rejects the GenericCommand)
+    if selected_wells:
+        objects = "".join(
+            f'<Object Type="System.Int32"><int>{int(w)}</int></Object>'
+            for w in selected_wells
+        )
+        selected_well_indexes = f"<SelectedWellIndexes>{objects}</SelectedWellIndexes>\n                                "
+    else:
+        selected_well_indexes = "<SelectedWellIndexes />\n                                "
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_aspirate.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        labware = labware,
+        volume = volume,
+        liquid_class = liquid_class,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        can_mount = can_mount,
+        sort_number = sort_number,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        tip_spacing = tip_spacing,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+        selected_well_indexes = selected_well_indexes,
+    )
+
+    return xml_filled
+
+
+def make_mca384_dispense_xml(
+    labware: str,
+    volume: float,
+    liquid_class: str,
+    adapter_plate: str,
+    selected_wells: list | None = None,
+) -> str:
+    """Generate an MCA384 Dispense XML command.
+
+    Args:
+        labware: Target labware name.
+        volume: Volume to dispense per tip (µL).
+        liquid_class: Liquid class name.
+        adapter_plate: Mounted adapter (e.g. "96 MCA96 Tips", "384 Tips").
+        selected_wells: 0-based well indices to dispense into. None = full plate.
+
+    Returns:
+        XML string for the Dispense command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry (x_count, y_count, spacing, can_mount, sort_number)
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false", 20),
+        "DiTi384.Combo": (24, 16, 4.5, "false", 20),
+        "DiTi96.Combo": (24, 16, 4.5, "true", 30),
+        "DiTi96": (12, 8, 9, "true", 40),
+        "DiTi96.ExtVol": (12, 8, 9, "true", 50),
+    }
+    tip_x_count, tip_y_count, tip_spacing, can_mount, sort_number = ADAPTER_GEOMETRY[adapter_name]
+
+    # full-plate tip block
+    first_x_tip = 1
+    first_y_tip = 1
+    last_x_tip = tip_x_count
+    last_y_tip = tip_y_count
+
+    # build the <SelectedWellIndexes> block (empty element = full plate; the
+    # element must always be present or FluentControl rejects the GenericCommand)
+    if selected_wells:
+        objects = "".join(
+            f'<Object Type="System.Int32"><int>{int(w)}</int></Object>'
+            for w in selected_wells
+        )
+        selected_well_indexes = f"<SelectedWellIndexes>{objects}</SelectedWellIndexes>\n                                "
+    else:
+        selected_well_indexes = "<SelectedWellIndexes />\n                                "
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_dispense.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        labware = labware,
+        volume = volume,
+        liquid_class = liquid_class,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        can_mount = can_mount,
+        sort_number = sort_number,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        tip_spacing = tip_spacing,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+        selected_well_indexes = selected_well_indexes,
+    )
+
+    return xml_filled
+
+
+def make_mca384_mix_xml(
+    labware: str,
+    volume: float,
+    liquid_class: str,
+    adapter_plate: str,
+    cycles: int = 1,
+    selected_wells: list | None = None,
+) -> str:
+    """Generate an MCA384 Mix XML command.
+
+    Args:
+        labware: Labware to mix in.
+        volume: Volume aspirated/dispensed per mix cycle (µL).
+        liquid_class: Liquid class name.
+        adapter_plate: Mounted adapter (e.g. "384 Tips").
+        cycles: Number of mix cycles.
+        selected_wells: 0-based well indices to mix. None = full plate.
+
+    Returns:
+        XML string for the Mix command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry (x_count, y_count, spacing, can_mount, sort_number)
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false", 20),
+        "DiTi384.Combo": (24, 16, 4.5, "false", 20),
+        "DiTi96.Combo": (24, 16, 4.5, "true", 30),
+        "DiTi96": (12, 8, 9, "true", 40),
+        "DiTi96.ExtVol": (12, 8, 9, "true", 50),
+    }
+    tip_x_count, tip_y_count, tip_spacing, can_mount, sort_number = ADAPTER_GEOMETRY[adapter_name]
+
+    # full-plate tip block
+    first_x_tip = 1
+    first_y_tip = 1
+    last_x_tip = tip_x_count
+    last_y_tip = tip_y_count
+
+    # build the <SelectedWellIndexes> block (empty element = full plate; the
+    # element must always be present or FluentControl rejects the GenericCommand)
+    if selected_wells:
+        objects = "".join(
+            f'<Object Type="System.Int32"><int>{int(w)}</int></Object>'
+            for w in selected_wells
+        )
+        selected_well_indexes = f"<SelectedWellIndexes>{objects}</SelectedWellIndexes>\n                                "
+    else:
+        selected_well_indexes = "<SelectedWellIndexes />\n                                "
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_mix.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        labware = labware,
+        volume = volume,
+        liquid_class = liquid_class,
+        cycles = cycles,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        can_mount = can_mount,
+        sort_number = sort_number,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        tip_spacing = tip_spacing,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+        selected_well_indexes = selected_well_indexes,
+    )
+
+    return xml_filled
+
+
+def make_mca384_pick_up_tips_xml(
+    labware: str,
+    adapter_plate: str,
+    blowout_airgap: int = 0,
+    columns: int | None = None,
+    rows: int | None = None,
+) -> str:
+    """Generate an MCA384 PickUpTips XML command (tips already on the worktable).
+
+    Args:
+        labware: Tip labware to pick up from (e.g. "MCA384_ 50ul Filtered[001]").
+        adapter_plate: Mounted adapter (e.g. "384 Tips").
+        blowout_airgap: Air gap volume (µL).
+        columns: Number of columns to pick up (partial). None = full plate.
+        rows: Number of rows to pick up (partial). None = full plate.
+
+    Returns:
+        XML string for the PickUpTips command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry (x_count, y_count, spacing, can_mount, sort_number)
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false", 20),
+        "DiTi384.Combo": (24, 16, 4.5, "false", 20),
+        "DiTi96.Combo": (24, 16, 4.5, "true", 30),
+        "DiTi96": (12, 8, 9, "true", 40),
+        "DiTi96.ExtVol": (12, 8, 9, "true", 50),
+    }
+    tip_x_count, tip_y_count, tip_spacing, can_mount, sort_number = ADAPTER_GEOMETRY[adapter_name]
+
+    # tip block (partial when columns/rows given, else full plate)
+    first_x_tip = 1
+    first_y_tip = 1
+    last_x_tip = tip_x_count if columns is None else columns
+    last_y_tip = tip_y_count if rows is None else rows
+    columns = tip_x_count if columns is None else columns
+    rows = tip_y_count if rows is None else rows
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_pick_up_tips.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        labware = labware,
+        blowout_airgap = blowout_airgap,
+        columns = columns,
+        rows = rows,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        can_mount = can_mount,
+        sort_number = sort_number,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        tip_spacing = tip_spacing,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+    )
+
+    return xml_filled
+
+
+def make_mca384_set_tips_back_xml(
+    labware: str,
+    adapter_plate: str,
+    back_mode: str = "BackToSource",
+    columns: int | None = None,
+    rows: int | None = None,
+) -> str:
+    """Generate an MCA384 SetTipsBack XML command.
+
+    Args:
+        labware: Labware associated with the tip return (source rack / waste).
+        adapter_plate: Mounted adapter (e.g. "384 Tips").
+        back_mode: Where tips are returned ("BackToSource" or "BackToPosition").
+        columns: Number of columns. None = full plate.
+        rows: Number of rows. None = full plate.
+
+    Returns:
+        XML string for the SetTipsBack command.
+    """
+
+    # mapping adapter_plate to adapter_name:
+    ADAPTER_LOOKUP = {
+        "384 Tips Combo (Partial Tips)": "DiTi384.Combo",
+        "384 Tips": "DiTi384",
+        "96 MCA384 Tips": "DiTi96.Combo",
+        "96 MCA96 Tips": "DiTi96",
+        "EVA (Extended Volume)": "DiTi96.ExtVol"
+    }
+    adapter_name = ADAPTER_LOOKUP[adapter_plate]
+
+    # mapping adapter → geometry (x_count, y_count, spacing, can_mount, sort_number)
+    ADAPTER_GEOMETRY = {
+        "DiTi384": (24, 16, 4.5, "false", 20),
+        "DiTi384.Combo": (24, 16, 4.5, "false", 20),
+        "DiTi96.Combo": (24, 16, 4.5, "true", 30),
+        "DiTi96": (12, 8, 9, "true", 40),
+        "DiTi96.ExtVol": (12, 8, 9, "true", 50),
+    }
+    tip_x_count, tip_y_count, tip_spacing, can_mount, sort_number = ADAPTER_GEOMETRY[adapter_name]
+
+    # tip block (partial when columns/rows given, else full plate)
+    first_x_tip = 1
+    first_y_tip = 1
+    last_x_tip = tip_x_count if columns is None else columns
+    last_y_tip = tip_y_count if rows is None else rows
+    columns = tip_x_count if columns is None else columns
+    rows = tip_y_count if rows is None else rows
+
+    # Path to the XML file
+    xml_path = Path(__file__).parent.parent / "xml_methods" / "mca384_set_tips_back.xml"
+
+    # Read it in as a string
+    with open(xml_path, "r", encoding="utf-8") as f:
+        xml_template = f.read()
+
+    # replace variables
+    xml_filled = xml_template.format(
+        labware = labware,
+        back_mode = back_mode,
+        columns = columns,
+        rows = rows,
+        adapter_plate = adapter_plate,
+        adapter_name = adapter_name,
+        can_mount = can_mount,
+        sort_number = sort_number,
+        tip_x_count = tip_x_count,
+        tip_y_count = tip_y_count,
+        tip_spacing = tip_spacing,
+        first_x_tip = first_x_tip,
+        first_y_tip = first_y_tip,
+        last_x_tip = last_x_tip,
+        last_y_tip = last_y_tip,
+    )
+
+    return xml_filled
+
 
 # ============================================================================
 # RGA (GRIPPER) MOVEMENT COMMANDS

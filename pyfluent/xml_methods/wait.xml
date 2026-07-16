@@ -1,0 +1,20 @@
+<ScriptGroup>
+  <Objects>
+    <Object Type="Tecan.Core.Scripting.WaitStatement">
+      <WaitStatement>
+        <Duration>{duration}</Duration>
+        <DisplayCountdown Type="System.Boolean">
+          <boolean>{display_countdown}</boolean>
+        </DisplayCountdown>
+        <IsStarted>False</IsStarted>
+        <IsBreakpoint>False</IsBreakpoint>
+        <IsDisabledForExecution>False</IsDisabledForExecution>
+        <LineNumber>1</LineNumber>
+      </WaitStatement>
+    </Object>
+  </Objects>
+  <Name></Name>
+  <IsBreakpoint>False</IsBreakpoint>
+  <IsDisabledForExecution>False</IsDisabledForExecution>
+  <LineNumber>0</LineNumber>
+</ScriptGroup>

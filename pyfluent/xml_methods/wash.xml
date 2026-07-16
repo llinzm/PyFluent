@@ -1,0 +1,81 @@
+<ScriptGroup>
+    <Objects>
+        <Object Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaWashScriptCommandDataV3">
+            <LihaWashScriptCommandDataV3>
+                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaWashScriptCommandBaseDataV3">
+                    <LihaWashScriptCommandBaseDataV3>
+                        <Data Type="Tecan.Core.Instrument.Devices.Scripting.Data.LihaPipettingWithVolumesScriptCommandDataV7">
+                            <LihaPipettingWithVolumesScriptCommandDataV7>
+                                <IsLiquidClassNameByExpressionEnabled>False</IsLiquidClassNameByExpressionEnabled>
+                                <LiquidClassSelectionMode>
+                                    <LiquidClassSelectionMode>SingleByName</LiquidClassSelectionMode>
+                                </LiquidClassSelectionMode>
+                                <LiquidClassNameBySelection>{liquid_class}</LiquidClassNameBySelection>
+                                <LiquidClassNameByExpression></LiquidClassNameByExpression>
+                                <Compartment>1</Compartment>
+                                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandUsingWellSelectionBaseDataV1">
+                                    <LihaScriptCommandUsingWellSelectionBaseDataV1>
+                                        <SerializedWellIndexes></SerializedWellIndexes>
+                                        <SelectedWellsString></SelectedWellsString>
+                                        <WellOffset>0</WellOffset>
+                                        <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LiHaScriptCommandUsingTipSelectionBaseDataV1">
+                                            <LiHaScriptCommandUsingTipSelectionBaseDataV1>
+                                                <SerializedTipsIndexes></SerializedTipsIndexes>
+                                                <SelectedTipsIndexes>
+{tips_xml}
+                                                </SelectedTipsIndexes>
+                                                <TipMask></TipMask>
+                                                <TipOffset>0</TipOffset>
+                                                <TipSpacing>9</TipSpacing>
+                                                <Data Type="Tecan.Core.Instrument.Devices.LiHa.Scripting.LihaScriptCommandDataV1">
+                                                    <LihaScriptCommandDataV1>
+                                                        <Data Type="Tecan.Core.Instrument.Helpers.Scripting.ScriptCommandCommonDataV2">
+                                                            <ScriptCommandCommonDataV2>
+                                                                <LabwareName>{cleaner}</LabwareName>
+                                                                <Data Type="Tecan.Core.Instrument.Helpers.Scripting.DeviceAliasStatementBaseDataV1">
+                                                                    <DeviceAliasStatementBaseDataV1>
+                                                                        <Alias Type="Tecan.Core.Instrument.DeviceAlias.DeviceAlias">
+                                                                            <DeviceAlias>Instrument=1/Device=LIHA:1</DeviceAlias>
+                                                                        </Alias>
+                                                                        <ID>
+                                                                            <AvailableID></AvailableID>
+                                                                        </ID>
+                                                                        <Data Type="Tecan.Core.Scripting.Helpers.ScriptStatementBaseDataV1">
+                                                                            <ScriptStatementBaseDataV1>
+                                                                                <IsBreakpoint>False</IsBreakpoint>
+                                                                                <IsDisabledForExecution>False</IsDisabledForExecution>
+                                                                                <GroupLineNumber>0</GroupLineNumber>
+                                                                                <LineNumber>1</LineNumber>
+                                                                            </ScriptStatementBaseDataV1>
+                                                                        </Data>
+                                                                    </DeviceAliasStatementBaseDataV1>
+                                                                </Data>
+                                                                <LiquidClassVariablesNames />
+                                                                <LiquidClassVariablesValues />
+                                                            </ScriptCommandCommonDataV2>
+                                                        </Data>
+                                                    </LihaScriptCommandDataV1>
+                                                </Data>
+                                            </LiHaScriptCommandUsingTipSelectionBaseDataV1>
+                                        </Data>
+                                    </LihaScriptCommandUsingWellSelectionBaseDataV1>
+                                </Data>
+                                <Volumes />
+                                <FlowRates />
+                                <LiquidClassNames />
+                            </LihaPipettingWithVolumesScriptCommandDataV7>
+                        </Data>
+                        <CleanerName>{cleaner}</CleanerName>
+                        <WasteName>{waste}</WasteName>
+                        <WasteVolume>{waste_volume}</WasteVolume>
+                        <CleanerVolume>{cleaner_volume}</CleanerVolume>
+                    </LihaWashScriptCommandBaseDataV3>
+                </Data>
+            </LihaWashScriptCommandDataV3>
+        </Object>
+    </Objects>
+    <Name></Name>
+    <IsBreakpoint>False</IsBreakpoint>
+    <IsDisabledForExecution>False</IsDisabledForExecution>
+    <LineNumber>0</LineNumber>
+</ScriptGroup>
